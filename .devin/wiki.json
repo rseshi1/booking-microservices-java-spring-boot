@@ -1,0 +1,635 @@
+{
+  "title": "Booking Microservices DeepWiki",
+  "description": "Persona-based architecture and design documentation for the Booking Microservices platform (Java 23 / Spring Boot 3.4.1). Generated from repo analysis; every claim is source-linked to concrete file paths.",
+  "global_rules": {
+    "persona_banner": "Each page begins with a persona banner identifying the target audience.",
+    "mermaid_diagram": "Exactly one Mermaid diagram per page. All node labels wrapped in double-quotes. No color directives (no style/classDef/fill/stroke).",
+    "vendor_icons": "Official vendor icon (SimpleIcons CDN or noted exception) placed next to every vendor/product mention.",
+    "source_links": "Every factual claim references a concrete repo file path.",
+    "key_takeaways": "Each page ends with a 'For this persona: key takeaways' section.",
+    "no_speculation": "Stay factual and grounded in repository evidence. No invented features."
+  },
+  "vendor_icons": {
+    "rabbitmq": {
+      "url": "https://cdn.simpleicons.org/rabbitmq",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:14"
+    },
+    "postgresql": {
+      "url": "https://cdn.simpleicons.org/postgresql",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:29"
+    },
+    "mongodb": {
+      "url": "https://cdn.simpleicons.org/mongodb",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:73"
+    },
+    "redis": {
+      "url": "https://cdn.simpleicons.org/redis",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:89"
+    },
+    "jaeger": {
+      "url": "https://cdn.simpleicons.org/jaeger",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:104"
+    },
+    "zipkin": {
+      "url": "https://cdn.simpleicons.org/zipkin",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:123"
+    },
+    "opentelemetry": {
+      "url": "https://cdn.simpleicons.org/opentelemetry",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:141, src/buildingblocks/pom.xml (opentelemetry-spring-boot-starter)"
+    },
+    "prometheus": {
+      "url": "https://cdn.simpleicons.org/prometheus",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:166"
+    },
+    "grafana": {
+      "url": "https://cdn.simpleicons.org/grafana",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:216"
+    },
+    "grafana_tempo": {
+      "url": "https://cdn.simpleicons.org/grafana",
+      "note": "Subproject of Grafana; uses Grafana icon.",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:248"
+    },
+    "grafana_loki": {
+      "url": "https://cdn.simpleicons.org/grafana",
+      "note": "Subproject of Grafana; uses Grafana icon.",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:269"
+    },
+    "elasticsearch": {
+      "url": "https://cdn.simpleicons.org/elasticsearch",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:286"
+    },
+    "kibana": {
+      "url": "https://cdn.simpleicons.org/kibana",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:320"
+    },
+    "keycloak": {
+      "url": "https://cdn.simpleicons.org/keycloak",
+      "evidence": "src/buildingblocks/pom.xml (spring-boot-starter-oauth2-resource-server), src/services/*/application.yml (jwk-set-uri)"
+    },
+    "grpc": {
+      "url": "https://cdn.simpleicons.org/grpc",
+      "evidence": "src/services/flight/pom.xml (grpc-protobuf), src/services/booking/pom.xml (grpc-protobuf)"
+    },
+    "springboot": {
+      "url": "https://cdn.simpleicons.org/springboot",
+      "evidence": "src/buildingblocks/pom.xml (spring-boot-starter-parent 3.4.1)"
+    },
+    "apachemaven": {
+      "url": "https://cdn.simpleicons.org/apachemaven",
+      "evidence": "src/services/*/pom.xml, src/buildingblocks/pom.xml"
+    },
+    "eventstoredb": {
+      "url": null,
+      "note": "No official SimpleIcons slug available. EventStoreDB logo at https://www.eventstore.com/. Textual reference only.",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:53"
+    },
+    "cadvisor": {
+      "url": null,
+      "note": "No official SimpleIcons slug available. cAdvisor logo at https://github.com/google/cadvisor. Textual reference only.",
+      "evidence": "deployments/docker-compose/docker-compose.infrastructure.yaml:337"
+    }
+  },
+  "pages": [
+    {
+      "id": "index",
+      "title": "DeepWiki - Booking Microservices (Java Spring Boot)",
+      "path": "deepwiki/README.md",
+      "purpose": "Landing page and navigation hub. Target persona(s): ALL. Prioritize dirs: repo root, deepwiki/, assets/. Mermaid diagram type: flowchart (system-wide service map). Vendor icons: springboot, postgresql, mongodb, rabbitmq, keycloak, grpc, opentelemetry, grafana, jaeger, elasticsearch, kibana, redis, apachemaven.",
+      "persona": "all",
+      "mermaid_diagram": {
+        "type": "flowchart TD",
+        "description": "High-level system map showing API Gateway, three microservices, infrastructure services, and observability stack.",
+        "example": "flowchart TD\n  Client[\"Client\"] --> GW[\"API Gateway :8081\"]\n  GW --> FS[\"Flight Service :8085\"]\n  GW --> PS[\"Passenger Service :8012\"]\n  GW --> BS[\"Booking Service :8060\"]\n  BS -->|\"gRPC\"| FS\n  BS -->|\"gRPC\"| PS\n  FS -->|\"publish\"| RMQ[\"RabbitMQ :5672\"]\n  PS -->|\"publish\"| RMQ\n  BS -->|\"publish\"| RMQ\n  FS --> PGF[\"PostgreSQL flight_write\"]\n  FS --> MGF[\"MongoDB flight_read\"]\n  PS --> PGP[\"PostgreSQL passenger_write\"]\n  PS --> MGP[\"MongoDB passenger_read\"]\n  BS --> PGB[\"PostgreSQL booking_write\"]\n  BS --> MGB[\"MongoDB booking_read\"]\n  GW --> KC[\"Keycloak :8080\"]\n  FS --> OTEL[\"OTel Collector :4317\"]\n  PS --> OTEL\n  BS --> OTEL\n  OTEL --> JAE[\"Jaeger :16686\"]\n  OTEL --> PROM[\"Prometheus :9090\"]\n  OTEL --> LOKI[\"Loki :3100\"]\n  OTEL --> TEMPO[\"Tempo :3200\"]\n  PROM --> GRAF[\"Grafana :3000\"]\n  OTEL --> ES[\"Elasticsearch :9200\"]\n  ES --> KIB[\"Kibana :5601\"]"
+      },
+      "source_files": [
+        "README.md",
+        "deployments/docker-compose/docker-compose.infrastructure.yaml",
+        "src/apigateway/",
+        "src/buildingblocks/",
+        "src/services/flight/",
+        "src/services/passenger/",
+        "src/services/booking/"
+      ],
+      "vendor_icons_used": ["springboot", "postgresql", "mongodb", "rabbitmq", "keycloak", "grpc", "opentelemetry", "grafana", "jaeger", "elasticsearch", "kibana", "redis", "apachemaven", "eventstoredb", "cadvisor", "zipkin", "grafana_tempo", "grafana_loki"]
+    },
+    {
+      "id": "high-level-design",
+      "title": "High Level Design",
+      "path": "deepwiki/high-level-design/README.md",
+      "purpose": "System-wide architecture overview. Target persona(s): application-architect, enterprise-architect. Prioritize dirs: README.md, deployments/docker-compose/, src/apigateway/, assets/. Mermaid diagram type: flowchart TD (service decomposition with communication patterns). Vendor icons: springboot, postgresql, mongodb, rabbitmq, keycloak, grpc, opentelemetry, redis.",
+      "persona": "application-architect, enterprise-architect",
+      "mermaid_diagram": {
+        "type": "flowchart TD",
+        "description": "Service decomposition showing four services, their databases, communication patterns (gRPC sync, RabbitMQ async), and security boundary.",
+        "example": "flowchart TD\n  EXT[\"External Client\"] --> GW[\"API Gateway\\nSpring Cloud Gateway :8081\"]\n  GW -->|\"JWT validation\"| KC[\"Keycloak\\nOAuth2/OIDC :8080\"]\n  GW -->|\"route /api/flight/**\"| FS[\"Flight Service :8085\"]\n  GW -->|\"route /api/passenger/**\"| PS[\"Passenger Service :8012\"]\n  GW -->|\"route /api/booking/**\"| BS[\"Booking Service :8060\"]\n  BS -->|\"gRPC sync\"| FS\n  BS -->|\"gRPC sync\"| PS\n  FS --> PGW1[\"PostgreSQL\\nflight_write\"]\n  FS --> MGR1[\"MongoDB\\nflight_read\"]\n  PS --> PGW2[\"PostgreSQL\\npassenger_write\"]\n  PS --> MGR2[\"MongoDB\\npassenger_read\"]\n  BS --> PGW3[\"PostgreSQL\\nbooking_write\"]\n  BS --> MGR3[\"MongoDB\\nbooking_read\"]\n  FS -->|\"IntegrationEvent\"| RMQ[\"RabbitMQ\\nAMQP :5672\"]\n  PS -->|\"IntegrationEvent\"| RMQ\n  BS -->|\"IntegrationEvent\"| RMQ\n  RMQ -->|\"consume\"| FS\n  RMQ -->|\"consume\"| PS\n  RMQ -->|\"consume\"| BS\n  FS --> REDIS[\"Redis\\nCache :6379\"]"
+      },
+      "source_files": [
+        "README.md:33-54",
+        "deployments/docker-compose/docker-compose.infrastructure.yaml",
+        "src/apigateway/src/main/resources/application.yml",
+        "src/services/flight/src/main/resources/application.yml",
+        "src/services/passenger/src/main/resources/application.yml",
+        "src/services/booking/src/main/resources/application.yml",
+        "src/buildingblocks/pom.xml"
+      ],
+      "vendor_icons_used": ["springboot", "postgresql", "mongodb", "rabbitmq", "keycloak", "grpc", "redis", "opentelemetry"],
+      "children": []
+    },
+    {
+      "id": "low-level-design",
+      "title": "Low Level Design",
+      "path": "deepwiki/low-level-design/README.md",
+      "purpose": "Internal service design details: Vertical Slice Architecture, CQRS flow, DDD model, mediator pipeline, event system. Target persona(s): developer, application-architect. Prioritize dirs: src/services/*/src/main/java/, src/buildingblocks/src/main/java/. Mermaid diagram type: sequenceDiagram (command flow through mediator pipeline to DB and event bus). Vendor icons: springboot, postgresql, mongodb, rabbitmq, grpc.",
+      "persona": "developer, application-architect",
+      "mermaid_diagram": {
+        "type": "sequenceDiagram",
+        "description": "CQRS command flow: Controller -> Mediator -> ValidationBehavior -> CommandHandler -> JPA/PostgreSQL -> EventDispatcher -> RabbitMQ -> MongoCommandHandler -> MongoDB.",
+        "example": "sequenceDiagram\n  participant C as \"Controller\"\n  participant M as \"Mediator\"\n  participant V as \"ValidationBehavior\"\n  participant H as \"CommandHandler\"\n  participant PG as \"PostgreSQL\"\n  participant ED as \"EventDispatcher\"\n  participant RMQ as \"RabbitMQ\"\n  participant MH as \"MongoCommandHandler\"\n  participant MDB as \"MongoDB\"\n  C->>M: send(Command)\n  M->>V: validate(Command)\n  V->>H: handle(Command)\n  H->>PG: save(Entity)\n  H->>ED: dispatch(DomainEvent)\n  ED->>RMQ: publish(IntegrationEvent)\n  RMQ->>MH: consume(IntegrationEvent)\n  MH->>MDB: save(Document)"
+      },
+      "source_files": [
+        "src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/mediator/",
+        "src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/contracts/",
+        "src/services/booking/src/main/java/io/bookingmicroservices/booking/bookings/features/",
+        "src/services/flight/src/main/java/io/bookingmicroservices/flight/",
+        "src/services/passenger/src/main/java/io/bookingmicroservices/passenger/"
+      ],
+      "vendor_icons_used": ["springboot", "postgresql", "mongodb", "rabbitmq", "grpc"]
+    },
+    {
+      "id": "developer-guide",
+      "title": "Developer Guide",
+      "path": "deepwiki/personas/developer/README.md",
+      "purpose": "Day-to-day development guide: quick start, project structure, feature implementation walkthrough, testing, debugging. Target persona(s): developer. Prioritize dirs: src/, deployments/, booking.rest. Mermaid diagram type: flowchart LR (developer workflow from code to test to run). Vendor icons: springboot, apachemaven, postgresql, mongodb, rabbitmq, keycloak, grpc, jaeger.",
+      "persona": "developer",
+      "mermaid_diagram": {
+        "type": "flowchart LR",
+        "description": "Developer workflow: build buildingblocks -> build services -> start infra (docker-compose) -> run services -> test (unit/integration/REST client).",
+        "example": "flowchart LR\n  BB[\"Build buildingblocks\\nmvn clean install\"] --> BF[\"Build Flight\\nmvn clean install\"]\n  BB --> BP[\"Build Passenger\\nmvn clean install\"]\n  BB --> BBK[\"Build Booking\\nmvn clean install\"]\n  BB --> BAG[\"Build API Gateway\\nmvn clean install\"]\n  INF[\"Start Infrastructure\\ndocker-compose up -d\"] --> RUN[\"Run Services\\nmvn spring-boot:run\"]\n  BF --> RUN\n  BP --> RUN\n  BBK --> RUN\n  BAG --> RUN\n  RUN --> TEST[\"Test\\nUnit / Integration / REST Client\"]"
+      },
+      "source_files": [
+        "README.md:146-178",
+        "booking.rest",
+        "src/buildingblocks/pom.xml",
+        "src/services/flight/pom.xml",
+        "src/services/passenger/pom.xml",
+        "src/services/booking/pom.xml",
+        "src/apigateway/pom.xml",
+        "deployments/docker-compose/docker-compose.infrastructure.yaml"
+      ],
+      "vendor_icons_used": ["springboot", "apachemaven", "postgresql", "mongodb", "rabbitmq", "keycloak", "grpc", "jaeger"],
+      "children": [
+        {
+          "id": "api-gateway-service",
+          "title": "API Gateway Service",
+          "path": "deepwiki/personas/developer/api-gateway.md",
+          "purpose": "API Gateway routing, Keycloak integration, Spring Cloud Gateway configuration. Target persona(s): developer. Prioritize dirs: src/apigateway/. Mermaid diagram type: flowchart TD (request routing from gateway to microservices). Vendor icons: springboot, keycloak.",
+          "persona": "developer",
+          "mermaid_diagram": {
+            "type": "flowchart TD",
+            "description": "API Gateway request routing: external client -> gateway -> Keycloak JWT validation -> route to Flight/Passenger/Booking service.",
+            "example": "flowchart TD\n  CLIENT[\"External Client\"] --> GW[\"API Gateway :8081\"]\n  GW -->|\"JWT validation\"| KC[\"Keycloak :8080\"]\n  GW -->|\"/api/flight/**\"| FS[\"Flight Service :8085\"]\n  GW -->|\"/api/passenger/**\"| PS[\"Passenger Service :8012\"]\n  GW -->|\"/api/booking/**\"| BS[\"Booking Service :8060\"]"
+          },
+          "source_files": [
+            "src/apigateway/src/main/resources/application.yml",
+            "src/apigateway/src/main/java/",
+            "src/apigateway/pom.xml"
+          ],
+          "vendor_icons_used": ["springboot", "keycloak"]
+        },
+        {
+          "id": "building-blocks-library",
+          "title": "Building Blocks Shared Library",
+          "path": "deepwiki/personas/developer/building-blocks.md",
+          "purpose": "Shared library providing mediator, event system, DDD base classes, security, data access, messaging infrastructure. Target persona(s): developer. Prioritize dirs: src/buildingblocks/src/main/java/. Mermaid diagram type: flowchart TD (module dependency map of buildingblocks packages). Vendor icons: springboot, postgresql, mongodb, rabbitmq, keycloak, opentelemetry.",
+          "persona": "developer",
+          "mermaid_diagram": {
+            "type": "flowchart TD",
+            "description": "Building blocks package structure: mediator, events, DDD base classes, security (Keycloak), data (JPA/MongoDB), messaging (RabbitMQ), observability (OpenTelemetry).",
+            "example": "flowchart TD\n  BB[\"buildingblocks\"] --> MED[\"mediator\\nIMediator, ISender, IPublisher\"]\n  BB --> EVT[\"events\\nDomainEvent, IntegrationEvent, EventDispatcher\"]\n  BB --> DDD[\"domain\\nAggregateRoot, BaseEntity, ValueObject\"]\n  BB --> SEC[\"security\\nKeycloakConfiguration, RoleConverter\"]\n  BB --> DAT[\"data\\nJPA config, MongoDB config, Flyway\"]\n  BB --> MSG[\"messaging\\nRabbitMQ config, Outbox, Inbox\"]\n  BB --> OBS[\"observability\\nOpenTelemetry integration\"]\n  BB --> CTR[\"contracts\\nIntegration event records\"]"
+          },
+          "source_files": [
+            "src/buildingblocks/pom.xml",
+            "src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/"
+          ],
+          "vendor_icons_used": ["springboot", "postgresql", "mongodb", "rabbitmq", "keycloak", "opentelemetry"]
+        },
+        {
+          "id": "flight-service",
+          "title": "Flight Service",
+          "path": "deepwiki/personas/developer/flight-service.md",
+          "purpose": "Flight, aircraft, airport, and seat management microservice. Vertical slice features, domain model, gRPC server, data seeding. Target persona(s): developer. Prioritize dirs: src/services/flight/. Mermaid diagram type: classDiagram (Flight domain model with aggregates, value objects, enums). Vendor icons: springboot, postgresql, mongodb, grpc, rabbitmq.",
+          "persona": "developer",
+          "mermaid_diagram": {
+            "type": "classDiagram",
+            "description": "Flight service domain model: Flight aggregate root with FlightNumber, AircraftId, AirportId value objects; related Aircraft, Airport, Seat aggregates.",
+            "example": "classDiagram\n  class Flight {\n    +\"FlightId id\"\n    +\"FlightNumber flightNumber\"\n    +\"AircraftId aircraftId\"\n    +\"AirportId departureAirportId\"\n    +\"AirportId arriveAirportId\"\n    +\"FlightStatus status\"\n    +\"double price\"\n  }\n  class Aircraft {\n    +\"AircraftId id\"\n    +\"String name\"\n    +\"String model\"\n  }\n  class Airport {\n    +\"AirportId id\"\n    +\"String name\"\n    +\"String code\"\n  }\n  class Seat {\n    +\"SeatId id\"\n    +\"String seatNumber\"\n    +\"SeatType type\"\n    +\"SeatClass seatClass\"\n    +\"FlightId flightId\"\n    +\"boolean isReserved\"\n  }\n  Flight --> Aircraft\n  Flight --> Airport\n  Flight --> Seat"
+          },
+          "source_files": [
+            "src/services/flight/pom.xml",
+            "src/services/flight/src/main/java/io/bookingmicroservices/flight/",
+            "src/services/flight/src/main/resources/application.yml",
+            "src/services/flight/src/main/resources/db/migration/"
+          ],
+          "vendor_icons_used": ["springboot", "postgresql", "mongodb", "grpc", "rabbitmq"]
+        },
+        {
+          "id": "passenger-service",
+          "title": "Passenger Service",
+          "path": "deepwiki/personas/developer/passenger-service.md",
+          "purpose": "Passenger registration and profile management microservice. Target persona(s): developer. Prioritize dirs: src/services/passenger/. Mermaid diagram type: classDiagram (Passenger domain model). Vendor icons: springboot, postgresql, mongodb, grpc, rabbitmq.",
+          "persona": "developer",
+          "mermaid_diagram": {
+            "type": "classDiagram",
+            "description": "Passenger service domain model: Passenger aggregate root with PassengerId, PassengerType.",
+            "example": "classDiagram\n  class Passenger {\n    +\"PassengerId id\"\n    +\"String name\"\n    +\"String passportNumber\"\n    +\"PassengerType passengerType\"\n    +\"int age\"\n    +\"boolean isDeleted\"\n  }\n  class PassengerType {\n    <<enumeration>>\n    \"MALE\"\n    \"FEMALE\"\n    \"BABY\"\n  }\n  Passenger --> PassengerType"
+          },
+          "source_files": [
+            "src/services/passenger/pom.xml",
+            "src/services/passenger/src/main/java/io/bookingmicroservices/passenger/",
+            "src/services/passenger/src/main/resources/application.yml",
+            "src/services/passenger/src/main/resources/db/migration/"
+          ],
+          "vendor_icons_used": ["springboot", "postgresql", "mongodb", "grpc", "rabbitmq"]
+        },
+        {
+          "id": "booking-service",
+          "title": "Booking Service",
+          "path": "deepwiki/personas/developer/booking-service.md",
+          "purpose": "Booking orchestration microservice. Cross-service coordination via gRPC, event publishing, Trip and PassengerInfo value objects. Target persona(s): developer. Prioritize dirs: src/services/booking/. Mermaid diagram type: sequenceDiagram (end-to-end booking creation flow). Vendor icons: springboot, postgresql, mongodb, grpc, rabbitmq.",
+          "persona": "developer",
+          "mermaid_diagram": {
+            "type": "sequenceDiagram",
+            "description": "Booking creation: Controller -> Mediator -> CommandHandler -> Flight gRPC (GetById, ReserveSeat) -> Passenger gRPC (GetById) -> PostgreSQL save -> EventDispatcher -> RabbitMQ publish -> MongoCommandHandler -> MongoDB save.",
+            "example": "sequenceDiagram\n  participant C as \"CreateBookingController\"\n  participant M as \"Mediator\"\n  participant H as \"CreateBookingCommandHandler\"\n  participant FG as \"FlightService (gRPC)\"\n  participant PG as \"PassengerService (gRPC)\"\n  participant DB as \"PostgreSQL booking_write\"\n  participant ED as \"EventDispatcher\"\n  participant RMQ as \"RabbitMQ\"\n  participant MH as \"CreateBookingMongoHandler\"\n  participant MDB as \"MongoDB booking_read\"\n  C->>M: send(CreateBookingCommand)\n  M->>H: handle(command)\n  H->>FG: getById(flightId)\n  H->>PG: getById(passengerId)\n  H->>FG: reserveSeat(flightId, seatNumber)\n  H->>DB: save(BookingEntity)\n  H->>ED: dispatch(BookingCreatedDomainEvent)\n  ED->>RMQ: publish(BookingCreated)\n  RMQ->>MH: consume(BookingCreated)\n  MH->>MDB: save(BookingDocument)"
+          },
+          "source_files": [
+            "src/services/booking/pom.xml",
+            "src/services/booking/src/main/java/io/bookingmicroservices/booking/",
+            "src/services/booking/src/main/resources/application.yml",
+            "src/services/booking/src/main/resources/db/migration/"
+          ],
+          "vendor_icons_used": ["springboot", "postgresql", "mongodb", "grpc", "rabbitmq"]
+        },
+        {
+          "id": "event-driven-messaging",
+          "title": "Event-Driven Messaging (Outbox/Inbox)",
+          "path": "deepwiki/personas/developer/event-driven-messaging.md",
+          "purpose": "Outbox pattern for at-least-once publishing, inbox pattern for exactly-once consumption, domain events, integration events, internal commands. Target persona(s): developer, application-architect. Prioritize dirs: src/buildingblocks/src/main/java/.../events/, src/buildingblocks/src/main/java/.../contracts/. Mermaid diagram type: flowchart TD (outbox/inbox pattern data flow). Vendor icons: rabbitmq, postgresql.",
+          "persona": "developer, application-architect",
+          "mermaid_diagram": {
+            "type": "flowchart TD",
+            "description": "Outbox/Inbox pattern: Transaction commits aggregate + outbox row -> background worker reads outbox -> publishes to RabbitMQ -> consumer checks inbox -> processes if new.",
+            "example": "flowchart TD\n  TX[\"Transaction Boundary\"] --> AGG[\"Save Aggregate\\nPostgreSQL\"]\n  TX --> OBX[\"Insert Outbox Row\\nPostgreSQL\"]\n  OBX --> BG[\"Background Worker\"]\n  BG --> RMQ[\"Publish to RabbitMQ\"]\n  BG --> MARK[\"Mark Outbox Processed\"]\n  RMQ --> CONS[\"Consumer Service\"]\n  CONS --> INBOX[\"Check Inbox Table\"]\n  INBOX -->|\"new message\"| PROC[\"Process Event\"]\n  INBOX -->|\"duplicate\"| SKIP[\"Skip (Idempotent)\"]"
+          },
+          "source_files": [
+            "src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/events/",
+            "src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/contracts/",
+            "src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/outbox/",
+            "src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/inbox/"
+          ],
+          "vendor_icons_used": ["rabbitmq", "postgresql"]
+        },
+        {
+          "id": "grpc-communication",
+          "title": "gRPC Inter-Service Communication",
+          "path": "deepwiki/personas/developer/grpc-communication.md",
+          "purpose": "gRPC service definitions (.proto files), client/server configuration, Protobuf message schemas, Booking->Flight and Booking->Passenger call patterns. Target persona(s): developer. Prioritize dirs: src/services/*/src/main/proto/, src/services/booking/src/main/java/.../grpcclient/. Mermaid diagram type: flowchart LR (gRPC call topology between services). Vendor icons: grpc, springboot.",
+          "persona": "developer",
+          "mermaid_diagram": {
+            "type": "flowchart LR",
+            "description": "gRPC call topology: Booking Service (client) calls Flight Service (server) for GetById, GetAvailableSeats, ReserveSeat; calls Passenger Service (server) for GetById.",
+            "example": "flowchart LR\n  BS[\"Booking Service\\ngRPC Client\"] -->|\"GetById\"| FS[\"Flight Service\\ngRPC Server\"]\n  BS -->|\"GetAvailableSeats\"| FS\n  BS -->|\"ReserveSeat\"| FS\n  BS -->|\"GetById\"| PS[\"Passenger Service\\ngRPC Server\"]"
+          },
+          "source_files": [
+            "src/services/flight/src/main/proto/",
+            "src/services/passenger/src/main/proto/",
+            "src/services/booking/src/main/java/io/bookingmicroservices/booking/grpcclient/",
+            "src/services/flight/src/main/java/io/bookingmicroservices/flight/grpcserver/",
+            "src/services/passenger/src/main/java/io/bookingmicroservices/passenger/grpcserver/"
+          ],
+          "vendor_icons_used": ["grpc", "springboot"]
+        }
+      ]
+    },
+    {
+      "id": "support-engineer-guide",
+      "title": "Support Engineer Guide",
+      "path": "deepwiki/personas/support-engineer/README.md",
+      "purpose": "Monitoring, troubleshooting, incident response, operational procedures. Target persona(s): support-engineer. Prioritize dirs: deployments/, src/*/src/main/resources/application.yml. Mermaid diagram type: flowchart TD (observability data pipeline from services through OTel Collector to backends). Vendor icons: jaeger, prometheus, grafana, grafana_loki, grafana_tempo, kibana, elasticsearch, opentelemetry, rabbitmq, postgresql, mongodb, redis, keycloak.",
+      "persona": "support-engineer",
+      "mermaid_diagram": {
+        "type": "flowchart TD",
+        "description": "Observability pipeline: microservices emit OTLP -> OTel Collector -> routes to Jaeger (traces), Prometheus (metrics), Loki (logs), Tempo (trace storage), Elasticsearch (logs); Grafana dashboards query Prometheus, Loki, Tempo.",
+        "example": "flowchart TD\n  SVC[\"Microservices\\nFlight / Passenger / Booking\"] -->|\"OTLP\"| OTEL[\"OpenTelemetry Collector :4317\"]\n  OTEL -->|\"traces\"| JAE[\"Jaeger :16686\"]\n  OTEL -->|\"traces\"| TEMPO[\"Grafana Tempo :3200\"]\n  OTEL -->|\"metrics\"| PROM[\"Prometheus :9090\"]\n  OTEL -->|\"logs\"| LOKI[\"Grafana Loki :3100\"]\n  OTEL -->|\"logs\"| ES[\"Elasticsearch :9200\"]\n  ES --> KIB[\"Kibana :5601\"]\n  PROM --> GRAF[\"Grafana :3000\"]\n  LOKI --> GRAF\n  TEMPO --> GRAF"
+      },
+      "source_files": [
+        "deployments/docker-compose/docker-compose.infrastructure.yaml",
+        "deployments/configs/otel-collector-config.yaml",
+        "deployments/configs/prometheus.yaml",
+        "deployments/configs/loki-config.yaml",
+        "deployments/configs/tempo.yaml",
+        "deployments/configs/grafana/"
+      ],
+      "vendor_icons_used": ["jaeger", "prometheus", "grafana", "grafana_loki", "grafana_tempo", "kibana", "elasticsearch", "opentelemetry", "rabbitmq", "postgresql", "mongodb", "redis", "keycloak"],
+      "children": [
+        {
+          "id": "observability-stack",
+          "title": "Observability Stack",
+          "path": "deepwiki/personas/support-engineer/observability-stack.md",
+          "purpose": "Detailed observability stack configuration: OTel Collector pipeline, Jaeger tracing, Prometheus metrics, Grafana dashboards, Loki/Tempo log and trace storage, Kibana/Elasticsearch for log search. Target persona(s): support-engineer. Prioritize dirs: deployments/configs/. Mermaid diagram type: flowchart LR (telemetry data flow detail: traces/metrics/logs pipeline). Vendor icons: opentelemetry, jaeger, prometheus, grafana, grafana_loki, grafana_tempo, elasticsearch, kibana, zipkin.",
+          "persona": "support-engineer",
+          "mermaid_diagram": {
+            "type": "flowchart LR",
+            "description": "Detailed telemetry pipeline showing OTLP receivers, processors, and exporters in OTel Collector.",
+            "example": "flowchart LR\n  APP[\"Spring Boot Apps\\nOTLP SDK\"] -->|\"gRPC :4317\"| RECV[\"OTel Collector\\nOTLP Receiver\"]\n  RECV --> PROC[\"Processors\\nbatch, memory_limiter\"]\n  PROC -->|\"traces\"| JAEX[\"Jaeger Exporter\"]\n  PROC -->|\"traces\"| TEMEX[\"Tempo Exporter (OTLP)\"]\n  PROC -->|\"metrics\"| PROMEX[\"Prometheus Remote Write\"]\n  PROC -->|\"logs\"| LOKIEX[\"Loki Exporter\"]\n  PROC -->|\"logs\"| ESEX[\"Elasticsearch Exporter\"]\n  JAEX --> JAE[\"Jaeger :16686\"]\n  TEMEX --> TEMPO[\"Tempo :3200\"]\n  PROMEX --> PROM[\"Prometheus :9090\"]\n  LOKIEX --> LOKI[\"Loki :3100\"]\n  ESEX --> ES[\"Elasticsearch :9200\"]\n  ES --> KIB[\"Kibana :5601\"]\n  PROM --> GRAF[\"Grafana :3000\"]\n  LOKI --> GRAF\n  TEMPO --> GRAF"
+          },
+          "source_files": [
+            "deployments/configs/otel-collector-config.yaml",
+            "deployments/configs/prometheus.yaml",
+            "deployments/configs/loki-config.yaml",
+            "deployments/configs/tempo.yaml",
+            "deployments/configs/grafana/provisioning/",
+            "deployments/configs/grafana/dashboards/",
+            "deployments/docker-compose/docker-compose.infrastructure.yaml:99-330"
+          ],
+          "vendor_icons_used": ["opentelemetry", "jaeger", "prometheus", "grafana", "grafana_loki", "grafana_tempo", "elasticsearch", "kibana", "zipkin"]
+        },
+        {
+          "id": "infrastructure-docker-compose",
+          "title": "Infrastructure & Docker Compose",
+          "path": "deepwiki/personas/support-engineer/infrastructure-docker-compose.md",
+          "purpose": "Docker Compose infrastructure topology: all 16+ containers, ports, volumes, networks, environment variables. Target persona(s): support-engineer. Prioritize dirs: deployments/docker-compose/. Mermaid diagram type: flowchart TD (container topology with port mappings). Vendor icons: rabbitmq, postgresql, mongodb, redis, keycloak, jaeger, zipkin, opentelemetry, prometheus, grafana, grafana_tempo, grafana_loki, elasticsearch, kibana, eventstoredb, cadvisor.",
+          "persona": "support-engineer",
+          "mermaid_diagram": {
+            "type": "flowchart TD",
+            "description": "Docker Compose container topology on the 'infrastructure' bridge network with exposed ports.",
+            "example": "flowchart TD\n  subgraph \"infrastructure network\"\n    RMQ[\"rabbitmq :5672/:15672\"]\n    PG[\"postgres :5432\"]\n    ES_DB[\"eventstore :2113\"]\n    MONGO[\"mongo :27017\"]\n    REDIS[\"redis :6379\"]\n    JAE[\"jaeger :16686\"]\n    ZIP[\"zipkin :9411\"]\n    OTEL[\"otel-collector :4317/:4318\"]\n    PROM[\"prometheus :9090\"]\n    NODE[\"node-exporter :9101\"]\n    GRAF[\"grafana :3000\"]\n    TEMPO[\"tempo :3200\"]\n    LOKI[\"loki :3100\"]\n    ESEARCH[\"elasticsearch :9200\"]\n    KIB[\"kibana :5601\"]\n    CAD[\"cadvisor :8080\"]\n  end\n  GRAF --> PROM\n  GRAF --> LOKI\n  GRAF --> TEMPO\n  KIB --> ESEARCH"
+          },
+          "source_files": [
+            "deployments/docker-compose/docker-compose.infrastructure.yaml"
+          ],
+          "vendor_icons_used": ["rabbitmq", "postgresql", "mongodb", "redis", "keycloak", "jaeger", "zipkin", "opentelemetry", "prometheus", "grafana", "grafana_tempo", "grafana_loki", "elasticsearch", "kibana", "eventstoredb", "cadvisor"]
+        }
+      ]
+    },
+    {
+      "id": "application-architect-guide",
+      "title": "Application Architect Guide",
+      "path": "deepwiki/personas/application-architect/README.md",
+      "purpose": "Architecture Decision Records, pattern analysis (Vertical Slice, CQRS, Event-Driven, DDD), component interaction mapping, quality attributes, governance rules, extension points, risk register. Target persona(s): application-architect. Prioritize dirs: src/buildingblocks/, src/services/, README.md. Mermaid diagram type: flowchart TD (architecture pattern layering: Gateway -> Services -> Patterns -> Infrastructure). Vendor icons: springboot, postgresql, mongodb, rabbitmq, grpc, keycloak.",
+      "persona": "application-architect",
+      "mermaid_diagram": {
+        "type": "flowchart TD",
+        "description": "Architecture pattern stack: API Gateway layer -> Service layer (Vertical Slice + CQRS + DDD) -> Infrastructure layer (DB, messaging, auth, observability).",
+        "example": "flowchart TD\n  GW[\"API Gateway\\nSpring Cloud Gateway\"] --> VS[\"Vertical Slice Architecture\"]\n  VS --> CQRS[\"CQRS Pattern\"]\n  CQRS --> CMD[\"Command Side\\nJPA + PostgreSQL\"]\n  CQRS --> QRY[\"Query Side\\nMongoDB\"]\n  VS --> DDD[\"DDD Tactical Patterns\\nAggregate, ValueObject, DomainEvent\"]\n  VS --> MED[\"Mediator Pipeline\\nValidation, Logging\"]\n  CMD --> EVT[\"Event-Driven\\nOutbox + Inbox\"]\n  EVT --> RMQ[\"RabbitMQ\\nFanout Exchanges\"]\n  GW --> AUTH[\"OAuth2/OIDC\\nKeycloak\"]\n  CMD --> GRPC[\"gRPC\\nSync Communication\"]"
+      },
+      "source_files": [
+        "src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/",
+        "src/services/booking/src/main/java/io/bookingmicroservices/booking/",
+        "src/services/flight/src/main/java/io/bookingmicroservices/flight/",
+        "README.md:33-54"
+      ],
+      "vendor_icons_used": ["springboot", "postgresql", "mongodb", "rabbitmq", "grpc", "keycloak"],
+      "children": [
+        {
+          "id": "cqrs-vertical-slice",
+          "title": "CQRS & Vertical Slice Architecture",
+          "path": "deepwiki/personas/application-architect/cqrs-vertical-slice.md",
+          "purpose": "Deep dive into CQRS implementation (command/query separation, read/write model sync) and Vertical Slice Architecture (feature folder structure, slice independence). Target persona(s): application-architect, developer. Prioritize dirs: src/services/*/src/main/java/.../features/. Mermaid diagram type: flowchart TD (CQRS data flow: command path vs query path). Vendor icons: postgresql, mongodb, rabbitmq, springboot.",
+          "persona": "application-architect, developer",
+          "mermaid_diagram": {
+            "type": "flowchart TD",
+            "description": "CQRS dual path: Command path (Controller -> Mediator -> CommandHandler -> JPA -> PostgreSQL -> EventDispatcher -> RabbitMQ) and Query path (Controller -> Mediator -> QueryHandler -> MongoDB).",
+            "example": "flowchart TD\n  subgraph \"Command Path (Write)\"\n    CC[\"Controller\"] --> CM[\"Mediator\"]\n    CM --> CH[\"CommandHandler\"]\n    CH --> JPA[\"JPA Repository\"]\n    JPA --> PG[\"PostgreSQL\"]\n    CH --> ED[\"EventDispatcher\"]\n    ED --> RMQ[\"RabbitMQ\"]\n  end\n  subgraph \"Query Path (Read)\"\n    QC[\"Controller\"] --> QM[\"Mediator\"]\n    QM --> QH[\"QueryHandler\"]\n    QH --> MDR[\"MongoDB Repository\"]\n    MDR --> MDB[\"MongoDB\"]\n  end\n  RMQ -->|\"sync read model\"| MHND[\"MongoCommandHandler\"]\n  MHND --> MDB"
+          },
+          "source_files": [
+            "src/services/booking/src/main/java/io/bookingmicroservices/booking/bookings/features/",
+            "src/services/flight/src/main/java/io/bookingmicroservices/flight/flights/features/",
+            "src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/mediator/"
+          ],
+          "vendor_icons_used": ["postgresql", "mongodb", "rabbitmq", "springboot"]
+        },
+        {
+          "id": "ddd-bounded-contexts",
+          "title": "Domain-Driven Design Bounded Contexts",
+          "path": "deepwiki/personas/application-architect/ddd-bounded-contexts.md",
+          "purpose": "DDD tactical patterns: bounded contexts per service, aggregate roots, value objects, domain events, entity relationships, anti-corruption layer (gRPC clients). Target persona(s): application-architect. Prioritize dirs: src/services/*/src/main/java/.../models/, .../valueobjects/, .../exceptions/. Mermaid diagram type: flowchart TD (bounded context map showing Flight, Passenger, Booking contexts and their relationships). Vendor icons: grpc, rabbitmq.",
+          "persona": "application-architect",
+          "mermaid_diagram": {
+            "type": "flowchart TD",
+            "description": "Bounded context map: Flight Context (Flight, Aircraft, Airport, Seat aggregates), Passenger Context (Passenger aggregate), Booking Context (Booking aggregate with Trip and PassengerInfo value objects). Relationships via gRPC (sync) and RabbitMQ events (async).",
+            "example": "flowchart TD\n  subgraph \"Flight Context\"\n    FL[\"Flight (Aggregate Root)\"]\n    AC[\"Aircraft (Aggregate)\"]\n    AP[\"Airport (Aggregate)\"]\n    ST[\"Seat (Aggregate)\"]\n  end\n  subgraph \"Passenger Context\"\n    PA[\"Passenger (Aggregate Root)\"]\n  end\n  subgraph \"Booking Context\"\n    BK[\"Booking (Aggregate Root)\"]\n    TR[\"Trip (Value Object)\"]\n    PI[\"PassengerInfo (Value Object)\"]\n    BK --> TR\n    BK --> PI\n  end\n  BK -->|\"gRPC (ACL)\"| FL\n  BK -->|\"gRPC (ACL)\"| PA\n  FL -->|\"IntegrationEvent\"| BK\n  PA -->|\"IntegrationEvent\"| BK"
+          },
+          "source_files": [
+            "src/services/flight/src/main/java/io/bookingmicroservices/flight/flights/models/",
+            "src/services/flight/src/main/java/io/bookingmicroservices/flight/aircrafts/models/",
+            "src/services/flight/src/main/java/io/bookingmicroservices/flight/airports/models/",
+            "src/services/flight/src/main/java/io/bookingmicroservices/flight/seats/models/",
+            "src/services/passenger/src/main/java/io/bookingmicroservices/passenger/passengers/models/",
+            "src/services/booking/src/main/java/io/bookingmicroservices/booking/bookings/models/",
+            "src/services/booking/src/main/java/io/bookingmicroservices/booking/bookings/valueobjects/",
+            "src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/domain/"
+          ],
+          "vendor_icons_used": ["grpc", "rabbitmq"]
+        },
+        {
+          "id": "database-architecture",
+          "title": "Database Architecture (CQRS Persistence)",
+          "path": "deepwiki/personas/application-architect/database-architecture.md",
+          "purpose": "Polyglot persistence: PostgreSQL (write) with Flyway migrations, MongoDB (read) with denormalized documents, per-service database isolation, JPA entity mapping, soft delete, auditing. Target persona(s): application-architect, developer. Prioritize dirs: src/services/*/src/main/java/.../data/, src/services/*/src/main/resources/db/migration/. Mermaid diagram type: flowchart LR (data persistence topology per service). Vendor icons: postgresql, mongodb, springboot.",
+          "persona": "application-architect, developer",
+          "mermaid_diagram": {
+            "type": "flowchart LR",
+            "description": "Per-service database isolation: each service has its own PostgreSQL write database and MongoDB read database, connected via event-driven sync.",
+            "example": "flowchart LR\n  subgraph \"Flight Service\"\n    FW[\"flight_write\\nPostgreSQL\"]\n    FR[\"flight_read\\nMongoDB\"]\n  end\n  subgraph \"Passenger Service\"\n    PW[\"passenger_write\\nPostgreSQL\"]\n    PR[\"passenger_read\\nMongoDB\"]\n  end\n  subgraph \"Booking Service\"\n    BW[\"booking_write\\nPostgreSQL\"]\n    BR[\"booking_read\\nMongoDB\"]\n  end\n  FW -->|\"event sync\"| FR\n  PW -->|\"event sync\"| PR\n  BW -->|\"event sync\"| BR"
+          },
+          "source_files": [
+            "src/services/flight/src/main/java/io/bookingmicroservices/flight/data/",
+            "src/services/passenger/src/main/java/io/bookingmicroservices/passenger/data/",
+            "src/services/booking/src/main/java/io/bookingmicroservices/booking/data/",
+            "src/services/flight/src/main/resources/db/migration/",
+            "src/services/passenger/src/main/resources/db/migration/",
+            "src/services/booking/src/main/resources/db/migration/"
+          ],
+          "vendor_icons_used": ["postgresql", "mongodb", "springboot"]
+        }
+      ]
+    },
+    {
+      "id": "enterprise-architect-guide",
+      "title": "Enterprise Architect Guide",
+      "path": "deepwiki/personas/enterprise-architect/README.md",
+      "purpose": "Enterprise strategy, integration patterns, cloud-native readiness, security roadmap, technology radar, governance, TCO analysis, evolution roadmap, compliance alignment. Target persona(s): enterprise-architect. Prioritize dirs: repo root, deployments/, .github/. Mermaid diagram type: flowchart TD (enterprise architecture overview with trust boundaries). Vendor icons: springboot, postgresql, mongodb, rabbitmq, keycloak, opentelemetry, grafana, jaeger, prometheus, redis, elasticsearch.",
+      "persona": "enterprise-architect",
+      "mermaid_diagram": {
+        "type": "flowchart TD",
+        "description": "Enterprise architecture with trust boundaries: external clients -> API Gateway (security perimeter) -> microservices (internal trust boundary) -> data platform -> observability platform.",
+        "example": "flowchart TD\n  subgraph \"Security Perimeter\"\n    CLIENT[\"External Clients\"] --> GW[\"API Gateway\"]\n    GW --> KC[\"Keycloak IdP\"]\n  end\n  subgraph \"Internal Trust Boundary\"\n    GW --> FS[\"Flight Service\"]\n    GW --> PS[\"Passenger Service\"]\n    GW --> BS[\"Booking Service\"]\n    BS -->|\"gRPC\"| FS\n    BS -->|\"gRPC\"| PS\n  end\n  subgraph \"Data Platform\"\n    FS --> PG[\"PostgreSQL\"]\n    FS --> MG[\"MongoDB\"]\n    PS --> PG\n    PS --> MG\n    BS --> PG\n    BS --> MG\n    FS --> RD[\"Redis\"]\n  end\n  subgraph \"Event Bus\"\n    FS --> RMQ[\"RabbitMQ\"]\n    PS --> RMQ\n    BS --> RMQ\n  end\n  subgraph \"Observability Platform\"\n    FS --> OTEL[\"OpenTelemetry\"]\n    PS --> OTEL\n    BS --> OTEL\n    OTEL --> OBS[\"Jaeger + Prometheus + Grafana + Loki\"]\n  end"
+      },
+      "source_files": [
+        "README.md",
+        "deployments/docker-compose/docker-compose.infrastructure.yaml",
+        "src/buildingblocks/pom.xml",
+        ".github/workflows/release-drafter-labeler.yml",
+        ".github/release-drafter.yml"
+      ],
+      "vendor_icons_used": ["springboot", "postgresql", "mongodb", "rabbitmq", "keycloak", "opentelemetry", "grafana", "jaeger", "prometheus", "redis", "elasticsearch"],
+      "children": [
+        {
+          "id": "security-architecture",
+          "title": "Security Architecture & Keycloak",
+          "path": "deepwiki/personas/enterprise-architect/security-architecture.md",
+          "purpose": "Security architecture: Keycloak OAuth2/OIDC, JWT validation, role/scope-based authorization, KeycloakRoleConverter, API Gateway auth relay, security roadmap (mTLS, secrets management). Target persona(s): enterprise-architect, application-architect. Prioritize dirs: src/buildingblocks/src/main/java/.../security/, src/apigateway/. Mermaid diagram type: sequenceDiagram (JWT authentication flow: client -> Keycloak -> API Gateway -> service). Vendor icons: keycloak, springboot.",
+          "persona": "enterprise-architect, application-architect",
+          "mermaid_diagram": {
+            "type": "sequenceDiagram",
+            "description": "JWT authentication flow: Client authenticates with Keycloak, gets access_token, sends to API Gateway, Gateway validates JWT via JWKS, forwards to service, service extracts roles/scopes.",
+            "example": "sequenceDiagram\n  participant C as \"Client\"\n  participant KC as \"Keycloak\"\n  participant GW as \"API Gateway\"\n  participant SVC as \"Microservice\"\n  C->>KC: POST /token (credentials)\n  KC-->>C: access_token (JWT)\n  C->>GW: GET /api/booking (Bearer JWT)\n  GW->>KC: GET /certs (JWKS)\n  KC-->>GW: public keys\n  GW->>GW: validate JWT signature\n  GW->>SVC: forward request + JWT\n  SVC->>SVC: extract roles (KeycloakRoleConverter)\n  SVC-->>GW: response\n  GW-->>C: response"
+          },
+          "source_files": [
+            "src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/security/",
+            "src/apigateway/src/main/resources/application.yml",
+            "src/services/flight/src/main/resources/application.yml",
+            "src/services/booking/src/main/resources/application.yml"
+          ],
+          "vendor_icons_used": ["keycloak", "springboot"]
+        },
+        {
+          "id": "cicd-pipeline",
+          "title": "CI/CD Pipeline (GitHub Actions)",
+          "path": "deepwiki/personas/enterprise-architect/cicd-pipeline.md",
+          "purpose": "GitHub Actions CI pipeline: release-drafter labeler workflow, automated release drafting. Target persona(s): enterprise-architect, developer. Prioritize dirs: .github/. Mermaid diagram type: flowchart LR (CI pipeline stages). Vendor icons: springboot, apachemaven.",
+          "persona": "enterprise-architect, developer",
+          "mermaid_diagram": {
+            "type": "flowchart LR",
+            "description": "GitHub Actions CI pipeline: PR trigger -> label assignment (release-drafter-labeler) -> release draft generation.",
+            "example": "flowchart LR\n  PR[\"Pull Request\"] --> LABEL[\"release-drafter-labeler\\nAuto-label PRs\"]\n  MERGE[\"Merge to main\"] --> DRAFT[\"release-drafter\\nDraft Release Notes\"]\n  DRAFT --> REL[\"GitHub Release\"]"
+          },
+          "source_files": [
+            ".github/workflows/release-drafter-labeler.yml",
+            ".github/release-drafter.yml"
+          ],
+          "vendor_icons_used": ["springboot", "apachemaven"]
+        },
+        {
+          "id": "cloud-provider-migration",
+          "title": "Cloud Provider Migration (AWS/Azure/GCP)",
+          "path": "deepwiki/personas/enterprise-architect/cloud-provider-migration.md",
+          "purpose": "Cloud provider mapping for AWS, Azure, and GCP equivalents of the current infrastructure stack. Target persona(s): enterprise-architect. NOT EVIDENT IN THE REPOSITORY: There are no Terraform, Bicep, CloudFormation, or cloud-provider-specific configurations in this repository. This page documents the theoretical migration path only, based on the enterprise-architect persona's deepwiki page. Mermaid diagram type: flowchart TD (component-to-cloud-service mapping). Vendor icons: postgresql, mongodb, rabbitmq, redis, keycloak.",
+          "persona": "enterprise-architect",
+          "absent": true,
+          "absent_reason": "No cloud provider (AWS/Azure/GCP) configurations, Terraform, Bicep, CloudFormation, or cloud-specific deployment manifests exist in this repository. The current deployment model is Docker Compose only (deployments/docker-compose/docker-compose.infrastructure.yaml).",
+          "mermaid_diagram": {
+            "type": "flowchart TD",
+            "description": "Theoretical cloud provider mapping from current Docker Compose stack to managed cloud services.",
+            "example": "flowchart TD\n  DC[\"Current: Docker Compose\"] --> AWS[\"AWS\"]\n  DC --> AZ[\"Azure\"]\n  DC --> GCP[\"GCP\"]\n  AWS --> EKS[\"EKS\"]\n  AWS --> RDS[\"RDS PostgreSQL\"]\n  AWS --> DOCDB[\"DocumentDB\"]\n  AWS --> AMQ[\"Amazon MQ\"]\n  AZ --> AKS[\"AKS\"]\n  AZ --> AZPG[\"Azure Database for PostgreSQL\"]\n  AZ --> COSMOS[\"Cosmos DB\"]\n  AZ --> AZSB[\"Azure Service Bus\"]\n  GCP --> GKE[\"GKE\"]\n  GCP --> CSQL[\"Cloud SQL\"]\n  GCP --> ATLAS[\"MongoDB Atlas\"]\n  GCP --> PUBSUB[\"Pub/Sub\"]"
+          },
+          "source_files": [
+            "deployments/docker-compose/docker-compose.infrastructure.yaml"
+          ],
+          "vendor_icons_used": ["postgresql", "mongodb", "rabbitmq", "redis", "keycloak"]
+        },
+        {
+          "id": "kubernetes-helm-deployment",
+          "title": "Kubernetes / Helm Deployment",
+          "path": "deepwiki/personas/enterprise-architect/kubernetes-helm.md",
+          "purpose": "Kubernetes deployment strategy and Helm chart planning. Target persona(s): enterprise-architect. NOT EVIDENT IN THE REPOSITORY: There are no Kubernetes manifests, Helm charts, Kustomize overlays, or container orchestration configurations beyond Docker Compose. This page documents the recommended migration path. Mermaid diagram type: flowchart TD (target K8s architecture). Vendor icons: springboot.",
+          "persona": "enterprise-architect",
+          "absent": true,
+          "absent_reason": "No Kubernetes manifests, Helm charts, Kustomize overlays, or Dockerfiles exist in this repository. Deployment is Docker Compose only (deployments/docker-compose/docker-compose.infrastructure.yaml). No container images are built by the repo.",
+          "mermaid_diagram": {
+            "type": "flowchart TD",
+            "description": "Recommended Kubernetes target architecture: Ingress -> Gateway Pod -> Service Pods -> StatefulSets for databases.",
+            "example": "flowchart TD\n  ING[\"Ingress Controller\"] --> GW[\"API Gateway Pod\"]\n  GW --> FS[\"Flight Service Deployment\"]\n  GW --> PS[\"Passenger Service Deployment\"]\n  GW --> BS[\"Booking Service Deployment\"]\n  FS --> PG[\"PostgreSQL StatefulSet\"]\n  FS --> MG[\"MongoDB StatefulSet\"]\n  PS --> PG\n  PS --> MG\n  BS --> PG\n  BS --> MG\n  FS --> RMQ[\"RabbitMQ StatefulSet\"]\n  PS --> RMQ\n  BS --> RMQ"
+          },
+          "source_files": [
+            "deployments/docker-compose/docker-compose.infrastructure.yaml"
+          ],
+          "vendor_icons_used": ["springboot"]
+        },
+        {
+          "id": "terraform-bicep-iac",
+          "title": "Terraform / Bicep IaC",
+          "path": "deepwiki/personas/enterprise-architect/terraform-bicep-iac.md",
+          "purpose": "Infrastructure as Code strategy. Target persona(s): enterprise-architect. NOT EVIDENT IN THE REPOSITORY: There are no Terraform, Bicep, Pulumi, or any other IaC configurations in this repository. This page documents the recommended approach for future IaC adoption. Mermaid diagram type: flowchart LR (IaC pipeline). Vendor icons: springboot.",
+          "persona": "enterprise-architect",
+          "absent": true,
+          "absent_reason": "No Terraform (.tf), Bicep (.bicep), Pulumi, CloudFormation, or any other Infrastructure as Code files exist in this repository. All infrastructure is defined in Docker Compose (deployments/docker-compose/docker-compose.infrastructure.yaml).",
+          "mermaid_diagram": {
+            "type": "flowchart LR",
+            "description": "Recommended IaC pipeline for future adoption.",
+            "example": "flowchart LR\n  DEV[\"Developer\"] --> PR[\"PR with .tf changes\"]\n  PR --> PLAN[\"terraform plan\"]\n  PLAN --> REVIEW[\"Review\"]\n  REVIEW --> APPLY[\"terraform apply\"]\n  APPLY --> INFRA[\"Cloud Infrastructure\"]"
+          },
+          "source_files": [
+            "deployments/docker-compose/docker-compose.infrastructure.yaml"
+          ],
+          "vendor_icons_used": ["springboot"]
+        },
+        {
+          "id": "api-documentation",
+          "title": "API Documentation (Springdoc OpenAPI)",
+          "path": "deepwiki/personas/enterprise-architect/api-documentation.md",
+          "purpose": "API documentation strategy: Springdoc OpenAPI integration, Swagger UI endpoints per service, REST Client test file, API governance standards. Target persona(s): enterprise-architect, developer. Prioritize dirs: src/buildingblocks/pom.xml (springdoc dependency), booking.rest. Mermaid diagram type: flowchart TD (API documentation ecosystem). Vendor icons: springboot.",
+          "persona": "enterprise-architect, developer",
+          "mermaid_diagram": {
+            "type": "flowchart TD",
+            "description": "API documentation ecosystem: Springdoc OpenAPI generates specs -> Swagger UI serves interactive docs -> REST Client file for manual testing.",
+            "example": "flowchart TD\n  SRC[\"Spring Boot Controllers\\n@Operation annotations\"] --> SDOC[\"Springdoc OpenAPI\\nauto-generates spec\"]\n  SDOC --> SWAG[\"Swagger UI\\n/swagger-ui/index.html\"]\n  SDOC --> SPEC[\"OpenAPI 3.x JSON\\n/v3/api-docs\"]\n  REST[\"booking.rest\\nREST Client test file\"] --> API[\"Service Endpoints\"]"
+          },
+          "source_files": [
+            "src/buildingblocks/pom.xml",
+            "booking.rest",
+            "src/services/flight/src/main/java/io/bookingmicroservices/flight/",
+            "src/services/passenger/src/main/java/io/bookingmicroservices/passenger/",
+            "src/services/booking/src/main/java/io/bookingmicroservices/booking/"
+          ],
+          "vendor_icons_used": ["springboot"]
+        }
+      ]
+    }
+  ],
+  "absent_pages_summary": [
+    {
+      "id": "cloud-provider-migration",
+      "title": "Cloud Provider Migration (AWS/Azure/GCP)",
+      "reason": "No cloud provider configurations, Terraform, Bicep, CloudFormation, or cloud-specific deployment manifests exist in this repository."
+    },
+    {
+      "id": "kubernetes-helm-deployment",
+      "title": "Kubernetes / Helm Deployment",
+      "reason": "No Kubernetes manifests, Helm charts, Kustomize overlays, or Dockerfiles exist in this repository."
+    },
+    {
+      "id": "terraform-bicep-iac",
+      "title": "Terraform / Bicep IaC",
+      "reason": "No Terraform (.tf), Bicep (.bicep), Pulumi, CloudFormation, or any Infrastructure as Code files exist in this repository."
+    }
+  ],
+  "detected_vendors_with_evidence": {
+    "RabbitMQ": "deployments/docker-compose/docker-compose.infrastructure.yaml:14 (image: rabbitmq:management)",
+    "PostgreSQL": "deployments/docker-compose/docker-compose.infrastructure.yaml:29 (image: postgres:latest)",
+    "EventStoreDB": "deployments/docker-compose/docker-compose.infrastructure.yaml:53 (image: eventstore/eventstore:latest)",
+    "MongoDB": "deployments/docker-compose/docker-compose.infrastructure.yaml:73 (image: mongo:latest)",
+    "Redis": "deployments/docker-compose/docker-compose.infrastructure.yaml:89 (image: redis)",
+    "Jaeger": "deployments/docker-compose/docker-compose.infrastructure.yaml:104 (image: jaegertracing/all-in-one:latest)",
+    "Zipkin": "deployments/docker-compose/docker-compose.infrastructure.yaml:123 (image: openzipkin/zipkin:latest)",
+    "OpenTelemetry Collector": "deployments/docker-compose/docker-compose.infrastructure.yaml:141 (image: otel/opentelemetry-collector-contrib:latest); src/buildingblocks/pom.xml (opentelemetry-spring-boot-starter 2.12.0)",
+    "Prometheus": "deployments/docker-compose/docker-compose.infrastructure.yaml:166 (image: prom/prometheus:latest)",
+    "Grafana": "deployments/docker-compose/docker-compose.infrastructure.yaml:216 (image: grafana/grafana:latest)",
+    "Grafana Tempo": "deployments/docker-compose/docker-compose.infrastructure.yaml:248 (image: grafana/tempo:latest)",
+    "Grafana Loki": "deployments/docker-compose/docker-compose.infrastructure.yaml:269 (image: grafana/loki:latest)",
+    "Elasticsearch": "deployments/docker-compose/docker-compose.infrastructure.yaml:286 (image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0)",
+    "Kibana": "deployments/docker-compose/docker-compose.infrastructure.yaml:320 (image: docker.elastic.co/kibana/kibana:8.17.0)",
+    "cAdvisor": "deployments/docker-compose/docker-compose.infrastructure.yaml:337 (image: gcr.io/cadvisor/cadvisor:latest)",
+    "gRPC + Protobuf": "src/services/flight/pom.xml (grpc-protobuf 1.57.2, grpc-stub 1.57.2); src/services/booking/pom.xml; src/services/passenger/pom.xml",
+    "Lombok": "src/services/flight/pom.xml (lombok 1.18.36); src/buildingblocks/pom.xml (lombok 1.18.36)",
+    "Keycloak (OAuth2/OIDC)": "src/buildingblocks/pom.xml (spring-boot-starter-oauth2-resource-server); src/services/*/application.yml (jwk-set-uri: keycloak-realm); README.md:53",
+    "Flyway": "src/buildingblocks/pom.xml (flyway-core 11.1.0, flyway-database-postgresql 10.20.1)",
+    "Spring AMQP": "src/buildingblocks/pom.xml (spring-boot-starter-amqp 3.4.1); README.md:38",
+    "Spring Cloud Gateway": "src/apigateway/ module; README.md:54",
+    "Springdoc OpenAPI": "src/buildingblocks/pom.xml (springdoc-openapi-starter-webmvc-ui 2.8.1); README.md:48",
+    "GitHub Actions CI": ".github/workflows/release-drafter-labeler.yml"
+  }
+}

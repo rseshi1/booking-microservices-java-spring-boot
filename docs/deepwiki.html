@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeepWiki - Booking Microservices (Java Spring Boot)</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #21262d;
+      --border: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --text-muted: #6e7681;
+      --accent-blue: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-purple: #bc8cff;
+      --accent-orange: #d29922;
+      --accent-red: #f85149;
+      --accent-cyan: #39d2c0;
+      --sidebar-width: 300px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      overflow-y: auto;
+      padding: 20px 0;
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .sidebar-header h1 {
+      font-size: 16px;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .sidebar-header p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .nav-section {
+      padding: 8px 0;
+    }
+
+    .nav-item {
+      display: block;
+      padding: 6px 20px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-item:hover {
+      color: var(--text-primary);
+      background: var(--bg-tertiary);
+    }
+
+    .nav-item.active {
+      color: var(--accent-blue);
+      border-left-color: var(--accent-blue);
+      background: rgba(88, 166, 255, 0.05);
+    }
+
+    .nav-item.child {
+      padding-left: 36px;
+      font-size: 13px;
+    }
+
+    .nav-item.absent {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .nav-group-label {
+      padding: 12px 20px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    /* Main Content */
+    .main {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      padding: 40px 60px;
+      max-width: 1100px;
+    }
+
+    .page-section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Persona Banner */
+    .persona-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      border: 1px solid;
+    }
+
+    .persona-banner.developer { background: rgba(63, 185, 80, 0.1); border-color: rgba(63, 185, 80, 0.3); color: var(--accent-green); }
+    .persona-banner.support-engineer { background: rgba(210, 153, 34, 0.1); border-color: rgba(210, 153, 34, 0.3); color: var(--accent-orange); }
+    .persona-banner.application-architect { background: rgba(188, 140, 255, 0.1); border-color: rgba(188, 140, 255, 0.3); color: var(--accent-purple); }
+    .persona-banner.enterprise-architect { background: rgba(88, 166, 255, 0.1); border-color: rgba(88, 166, 255, 0.3); color: var(--accent-blue); }
+    .persona-banner.all { background: rgba(57, 210, 192, 0.1); border-color: rgba(57, 210, 192, 0.3); color: var(--accent-cyan); }
+
+    h2 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    h3 {
+      font-size: 20px;
+      margin: 28px 0 12px;
+      color: var(--text-primary);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h4 {
+      font-size: 16px;
+      margin: 20px 0 8px;
+      color: var(--accent-blue);
+    }
+
+    p {
+      margin: 8px 0;
+      color: var(--text-secondary);
+    }
+
+    .purpose-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      padding: 12px 16px;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      border-left: 3px solid var(--accent-blue);
+    }
+
+    /* Vendor Icons */
+    .vendor-icons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 16px 0 24px;
+    }
+
+    .vendor-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .vendor-icon img {
+      width: 16px;
+      height: 16px;
+    }
+
+    .vendor-icon.no-icon {
+      border-style: dashed;
+    }
+
+    /* Mermaid */
+    .mermaid-container {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin: 20px 0;
+      overflow-x: auto;
+    }
+
+    .mermaid-container .mermaid {
+      display: flex;
+      justify-content: center;
+    }
+
+    .diagram-caption {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 12px;
+      font-style: italic;
+    }
+
+    /* Source Files */
+    .source-files {
+      margin: 16px 0;
+      padding: 12px 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .source-files h5 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .source-files code {
+      display: block;
+      padding: 2px 0;
+      font-size: 13px;
+      color: var(--accent-blue);
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+
+    /* Absent Badge */
+    .absent-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: rgba(248, 81, 73, 0.08);
+      border: 1px solid rgba(248, 81, 73, 0.3);
+      border-radius: 8px;
+      color: var(--accent-red);
+      font-size: 13px;
+      margin: 12px 0;
+    }
+
+    /* Key Takeaways */
+    .takeaways {
+      margin-top: 32px;
+      padding: 16px 20px;
+      background: rgba(63, 185, 80, 0.05);
+      border: 1px solid rgba(63, 185, 80, 0.2);
+      border-radius: 8px;
+    }
+
+    .takeaways h4 {
+      color: var(--accent-green);
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    .takeaways ul {
+      padding-left: 20px;
+    }
+
+    .takeaways li {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 4px 0;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-tertiary);
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    td {
+      color: var(--text-secondary);
+    }
+
+    td code {
+      background: var(--bg-tertiary);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--accent-blue);
+    }
+
+    /* Quick Links */
+    .quick-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .quick-link {
+      padding: 12px 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+
+    .quick-link:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-1px);
+    }
+
+    .quick-link .ql-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .quick-link .ql-port {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 20px; }
+    }
+
+    /* Key Facts Grid */
+    .facts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .fact-item {
+      display: flex;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg-secondary);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .fact-label {
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .fact-value {
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar Navigation -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <h1>Booking Microservices</h1>
+    <p>DeepWiki &middot; Java Spring Boot</p>
+  </div>
+
+  <div class="nav-section">
+    <a class="nav-item active" onclick="showPage('index')">Overview</a>
+    <a class="nav-item" onclick="showPage('high-level-design')">High Level Design</a>
+    <a class="nav-item" onclick="showPage('low-level-design')">Low Level Design</a>
+  </div>
+
+  <div class="nav-group-label">Developer</div>
+  <div class="nav-section">
+    <a class="nav-item" onclick="showPage('developer-guide')">Developer Guide</a>
+    <a class="nav-item child" onclick="showPage('api-gateway-service')">API Gateway Service</a>
+    <a class="nav-item child" onclick="showPage('building-blocks-library')">Building Blocks Library</a>
+    <a class="nav-item child" onclick="showPage('flight-service')">Flight Service</a>
+    <a class="nav-item child" onclick="showPage('passenger-service')">Passenger Service</a>
+    <a class="nav-item child" onclick="showPage('booking-service')">Booking Service</a>
+    <a class="nav-item child" onclick="showPage('event-driven-messaging')">Event-Driven Messaging</a>
+    <a class="nav-item child" onclick="showPage('grpc-communication')">gRPC Communication</a>
+  </div>
+
+  <div class="nav-group-label">Support Engineer</div>
+  <div class="nav-section">
+    <a class="nav-item" onclick="showPage('support-engineer-guide')">Support Engineer Guide</a>
+    <a class="nav-item child" onclick="showPage('observability-stack')">Observability Stack</a>
+    <a class="nav-item child" onclick="showPage('infrastructure-docker-compose')">Infrastructure & Docker Compose</a>
+  </div>
+
+  <div class="nav-group-label">Application Architect</div>
+  <div class="nav-section">
+    <a class="nav-item" onclick="showPage('application-architect-guide')">Application Architect Guide</a>
+    <a class="nav-item child" onclick="showPage('cqrs-vertical-slice')">CQRS & Vertical Slice</a>
+    <a class="nav-item child" onclick="showPage('ddd-bounded-contexts')">DDD Bounded Contexts</a>
+    <a class="nav-item child" onclick="showPage('database-architecture')">Database Architecture</a>
+  </div>
+
+  <div class="nav-group-label">Enterprise Architect</div>
+  <div class="nav-section">
+    <a class="nav-item" onclick="showPage('enterprise-architect-guide')">Enterprise Architect Guide</a>
+    <a class="nav-item child" onclick="showPage('security-architecture')">Security & Keycloak</a>
+    <a class="nav-item child" onclick="showPage('cicd-pipeline')">CI/CD Pipeline</a>
+    <a class="nav-item child" onclick="showPage('api-documentation')">API Documentation</a>
+    <a class="nav-item child absent" onclick="showPage('cloud-provider-migration')">Cloud Migration (absent)</a>
+    <a class="nav-item child absent" onclick="showPage('kubernetes-helm-deployment')">Kubernetes/Helm (absent)</a>
+    <a class="nav-item child absent" onclick="showPage('terraform-bicep-iac')">Terraform/Bicep (absent)</a>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main">
+
+  <!-- INDEX PAGE -->
+  <section id="page-index" class="page-section active">
+    <span class="persona-banner all">All Personas</span>
+    <h2>DeepWiki - Booking Microservices (Java Spring Boot)</h2>
+    <p class="purpose-text">Landing page and navigation hub for the Booking Microservices platform documentation. Persona-based architecture and design documentation generated from repo analysis; every claim is source-linked to concrete file paths.</p>
+
+    <h3>Key Facts</h3>
+    <div class="facts-grid">
+      <div class="fact-item"><span class="fact-label">Language:</span><span class="fact-value">Java 23</span></div>
+      <div class="fact-item"><span class="fact-label">Framework:</span><span class="fact-value">Spring Boot 3.4.1</span></div>
+      <div class="fact-item"><span class="fact-label">Architecture:</span><span class="fact-value">Microservices + Vertical Slice + CQRS + DDD</span></div>
+      <div class="fact-item"><span class="fact-label">Services:</span><span class="fact-value">API Gateway, Flight, Passenger, Booking</span></div>
+      <div class="fact-item"><span class="fact-label">Sync Comm:</span><span class="fact-value">gRPC (Protobuf)</span></div>
+      <div class="fact-item"><span class="fact-label">Async Comm:</span><span class="fact-value">RabbitMQ (AMQP)</span></div>
+      <div class="fact-item"><span class="fact-label">Write DB:</span><span class="fact-value">PostgreSQL (JPA/Flyway)</span></div>
+      <div class="fact-item"><span class="fact-label">Read DB:</span><span class="fact-value">MongoDB</span></div>
+      <div class="fact-item"><span class="fact-label">Security:</span><span class="fact-value">Keycloak (OAuth2/OIDC)</span></div>
+      <div class="fact-item"><span class="fact-label">Observability:</span><span class="fact-value">OpenTelemetry + LGTM Stack</span></div>
+      <div class="fact-item"><span class="fact-label">Deployment:</span><span class="fact-value">Docker Compose</span></div>
+      <div class="fact-item"><span class="fact-label">Build:</span><span class="fact-value">Apache Maven</span></div>
+    </div>
+
+    <h3>Technology Stack</h3>
+    <div class="vendor-icons">
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/springboot" alt="Spring Boot">Spring Boot</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/postgresql" alt="PostgreSQL">PostgreSQL</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/mongodb" alt="MongoDB">MongoDB</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/rabbitmq" alt="RabbitMQ">RabbitMQ</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/redis" alt="Redis">Redis</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/keycloak" alt="Keycloak">Keycloak</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/grpc" alt="gRPC">gRPC</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/opentelemetry" alt="OpenTelemetry">OpenTelemetry</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/grafana" alt="Grafana">Grafana</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/prometheus" alt="Prometheus">Prometheus</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/jaeger" alt="Jaeger">Jaeger</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/elasticsearch" alt="Elasticsearch">Elasticsearch</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/kibana" alt="Kibana">Kibana</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/zipkin" alt="Zipkin">Zipkin</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/apachemaven" alt="Maven">Apache Maven</span>
+      <span class="vendor-icon no-icon">EventStoreDB</span>
+      <span class="vendor-icon no-icon">cAdvisor</span>
+    </div>
+
+    <h3>System Architecture</h3>
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart TD
+  Client["Client"] --> GW["API Gateway :8081"]
+  GW --> FS["Flight Service :8085"]
+  GW --> PS["Passenger Service :8012"]
+  GW --> BS["Booking Service :8060"]
+  BS -->|"gRPC"| FS
+  BS -->|"gRPC"| PS
+  FS -->|"publish"| RMQ["RabbitMQ :5672"]
+  PS -->|"publish"| RMQ
+  BS -->|"publish"| RMQ
+  FS --> PGF["PostgreSQL flight_write"]
+  FS --> MGF["MongoDB flight_read"]
+  PS --> PGP["PostgreSQL passenger_write"]
+  PS --> MGP["MongoDB passenger_read"]
+  BS --> PGB["PostgreSQL booking_write"]
+  BS --> MGB["MongoDB booking_read"]
+  GW --> KC["Keycloak :8080"]
+  FS --> OTEL["OTel Collector :4317"]
+  PS --> OTEL
+  BS --> OTEL
+  OTEL --> JAE["Jaeger :16686"]
+  OTEL --> PROM["Prometheus :9090"]
+  OTEL --> LOKI["Loki :3100"]
+  OTEL --> TEMPO["Tempo :3200"]
+  PROM --> GRAF["Grafana :3000"]
+  OTEL --> ES["Elasticsearch :9200"]
+  ES --> KIB["Kibana :5601"]
+      </div>
+      <p class="diagram-caption">High-level system map showing API Gateway, three microservices, infrastructure services, and observability stack.</p>
+    </div>
+
+    <h3>Quick Links</h3>
+    <div class="quick-links">
+      <div class="quick-link"><div class="ql-title">Swagger (Flight)</div><div class="ql-port">:8085/swagger-ui/index.html</div></div>
+      <div class="quick-link"><div class="ql-title">Swagger (Passenger)</div><div class="ql-port">:8012/swagger-ui/index.html</div></div>
+      <div class="quick-link"><div class="ql-title">Swagger (Booking)</div><div class="ql-port">:8060/swagger-ui/index.html</div></div>
+      <div class="quick-link"><div class="ql-title">RabbitMQ Mgmt</div><div class="ql-port">:15672</div></div>
+      <div class="quick-link"><div class="ql-title">Keycloak Admin</div><div class="ql-port">:8080</div></div>
+      <div class="quick-link"><div class="ql-title">Jaeger Tracing</div><div class="ql-port">:16686</div></div>
+      <div class="quick-link"><div class="ql-title">Grafana</div><div class="ql-port">:3000</div></div>
+      <div class="quick-link"><div class="ql-title">Prometheus</div><div class="ql-port">:9090</div></div>
+      <div class="quick-link"><div class="ql-title">Kibana Logs</div><div class="ql-port">:5601</div></div>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>README.md</code>
+      <code>deployments/docker-compose/docker-compose.infrastructure.yaml</code>
+      <code>src/apigateway/</code>
+      <code>src/buildingblocks/</code>
+      <code>src/services/flight/ | passenger/ | booking/</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For all personas: key takeaways</h4>
+      <ul>
+        <li>Event-driven microservices with CQRS (PostgreSQL writes + MongoDB reads)</li>
+        <li>gRPC for synchronous inter-service calls, RabbitMQ for async event propagation</li>
+        <li>Full observability via OpenTelemetry -> Jaeger/Prometheus/Grafana/Loki</li>
+        <li>Keycloak-based OAuth2/OIDC security at the API Gateway level</li>
+        <li>Docker Compose only deployment (no K8s/cloud manifests in repo)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- HIGH LEVEL DESIGN -->
+  <section id="page-high-level-design" class="page-section">
+    <span class="persona-banner application-architect">Application Architect &middot; Enterprise Architect</span>
+    <h2>High Level Design</h2>
+    <p class="purpose-text">System-wide architecture overview: service decomposition, communication patterns (gRPC sync, RabbitMQ async), data architecture (CQRS), and security boundary.</p>
+
+    <h3>Architecture Style</h3>
+    <table>
+      <tr><th>Aspect</th><th>Choice</th><th>Rationale</th></tr>
+      <tr><td>Architecture Pattern</td><td>Microservices</td><td>Independent deployment, scaling, team ownership</td></tr>
+      <tr><td>Internal Architecture</td><td>Vertical Slice</td><td>Feature-centric organization, reduced coupling</td></tr>
+      <tr><td>Data Pattern</td><td>CQRS</td><td>Optimized read/write paths, independent scaling</td></tr>
+      <tr><td>Communication (Sync)</td><td><img src="https://cdn.simpleicons.org/grpc" width="14"> gRPC</td><td>High-performance binary protocol</td></tr>
+      <tr><td>Communication (Async)</td><td><img src="https://cdn.simpleicons.org/rabbitmq" width="14"> RabbitMQ</td><td>Reliable event-driven integration</td></tr>
+      <tr><td>Authentication</td><td><img src="https://cdn.simpleicons.org/keycloak" width="14"> Keycloak OAuth2/OIDC</td><td>Industry-standard identity management</td></tr>
+    </table>
+
+    <h3>Service Decomposition</h3>
+    <table>
+      <tr><th>Service</th><th>Port</th><th>Responsibility</th></tr>
+      <tr><td><img src="https://cdn.simpleicons.org/springboot" width="14"> API Gateway</td><td>8081</td><td>Request routing, JWT authentication</td></tr>
+      <tr><td><img src="https://cdn.simpleicons.org/springboot" width="14"> Flight Service</td><td>8085</td><td>Flight, aircraft, airport, seat management</td></tr>
+      <tr><td><img src="https://cdn.simpleicons.org/springboot" width="14"> Passenger Service</td><td>8012</td><td>Passenger registration and profiles</td></tr>
+      <tr><td><img src="https://cdn.simpleicons.org/springboot" width="14"> Booking Service</td><td>8060</td><td>Booking orchestration, trip management</td></tr>
+    </table>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart TD
+  EXT["External Client"] --> GW["API Gateway\nSpring Cloud Gateway :8081"]
+  GW -->|"JWT validation"| KC["Keycloak\nOAuth2/OIDC :8080"]
+  GW -->|"route /api/flight/**"| FS["Flight Service :8085"]
+  GW -->|"route /api/passenger/**"| PS["Passenger Service :8012"]
+  GW -->|"route /api/booking/**"| BS["Booking Service :8060"]
+  BS -->|"gRPC sync"| FS
+  BS -->|"gRPC sync"| PS
+  FS --> PGW1["PostgreSQL\nflight_write"]
+  FS --> MGR1["MongoDB\nflight_read"]
+  PS --> PGW2["PostgreSQL\npassenger_write"]
+  PS --> MGR2["MongoDB\npassenger_read"]
+  BS --> PGW3["PostgreSQL\nbooking_write"]
+  BS --> MGR3["MongoDB\nbooking_read"]
+  FS -->|"IntegrationEvent"| RMQ["RabbitMQ\nAMQP :5672"]
+  PS -->|"IntegrationEvent"| RMQ
+  BS -->|"IntegrationEvent"| RMQ
+  RMQ -->|"consume"| FS
+  RMQ -->|"consume"| PS
+  RMQ -->|"consume"| BS
+  FS --> REDIS["Redis\nCache :6379"]
+      </div>
+      <p class="diagram-caption">Service decomposition with communication patterns (gRPC sync, RabbitMQ async) and security boundary.</p>
+    </div>
+
+    <h3>Data Architecture (CQRS)</h3>
+    <table>
+      <tr><th>Service</th><th>Write DB (<img src="https://cdn.simpleicons.org/postgresql" width="14"> PostgreSQL)</th><th>Read DB (<img src="https://cdn.simpleicons.org/mongodb" width="14"> MongoDB)</th></tr>
+      <tr><td>Flight Service</td><td><code>flight_write</code></td><td><code>flight_read</code></td></tr>
+      <tr><td>Passenger Service</td><td><code>passenger_write</code></td><td><code>passenger_read</code></td></tr>
+      <tr><td>Booking Service</td><td><code>booking_write</code></td><td><code>booking_read</code></td></tr>
+    </table>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>README.md:33-54</code>
+      <code>deployments/docker-compose/docker-compose.infrastructure.yaml</code>
+      <code>src/apigateway/src/main/resources/application.yml</code>
+      <code>src/services/*/src/main/resources/application.yml</code>
+      <code>src/buildingblocks/pom.xml</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>4 services with clear bounded contexts; Booking orchestrates via gRPC to Flight and Passenger</li>
+        <li>CQRS with PostgreSQL (write, ACID) and MongoDB (read, eventually consistent) per service</li>
+        <li>Outbox/Inbox patterns guarantee at-least-once delivery and exactly-once processing</li>
+        <li>All inter-service state changes flow through RabbitMQ fanout exchanges</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- LOW LEVEL DESIGN -->
+  <section id="page-low-level-design" class="page-section">
+    <span class="persona-banner developer">Developer &middot; Application Architect</span>
+    <h2>Low Level Design</h2>
+    <p class="purpose-text">Internal service design: Vertical Slice Architecture, CQRS command/query flow, DDD model, mediator pipeline with validation behaviors, and event system.</p>
+
+    <h3>Vertical Slice Structure</h3>
+    <p>Each feature is a self-contained vertical slice from controller to data access:</p>
+    <div class="source-files">
+      <h5>Feature Folder Layout</h5>
+      <code>src/services/{service}/src/main/java/io/bookingmicroservices/{service}/</code>
+      <code>  {domain}/features/{featureName}/</code>
+      <code>    {Feature}Controller.java       (REST endpoint, REPR pattern)</code>
+      <code>    {Feature}Command.java           (Command DTO)</code>
+      <code>    {Feature}CommandHandler.java     (Write-side business logic)</code>
+      <code>    {Feature}CommandValidator.java   (Input validation)</code>
+      <code>    {Feature}MongoCommand.java       (Read-side sync command)</code>
+      <code>    {Feature}MongoCommandHandler.java (Read model updater)</code>
+    </div>
+
+    <h3>CQRS Command Flow</h3>
+    <div class="mermaid-container">
+      <div class="mermaid">
+sequenceDiagram
+  participant C as "Controller"
+  participant M as "Mediator"
+  participant V as "ValidationBehavior"
+  participant H as "CommandHandler"
+  participant PG as "PostgreSQL"
+  participant ED as "EventDispatcher"
+  participant RMQ as "RabbitMQ"
+  participant MH as "MongoCommandHandler"
+  participant MDB as "MongoDB"
+  C->>M: send(Command)
+  M->>V: validate(Command)
+  V->>H: handle(Command)
+  H->>PG: save(Entity)
+  H->>ED: dispatch(DomainEvent)
+  ED->>RMQ: publish(IntegrationEvent)
+  RMQ->>MH: consume(IntegrationEvent)
+  MH->>MDB: save(Document)
+      </div>
+      <p class="diagram-caption">CQRS command flow through mediator pipeline to PostgreSQL, EventDispatcher, RabbitMQ, and MongoDB read model sync.</p>
+    </div>
+
+    <h3>Mediator Pipeline</h3>
+    <p>Request &rarr; <img src="https://cdn.simpleicons.org/springboot" width="14"> Mediator &rarr; [LoggingBehavior &rarr; ValidationBehavior] &rarr; Handler &rarr; Response</p>
+
+    <h3>Event Hierarchy</h3>
+    <table>
+      <tr><th>Event Type</th><th>Scope</th><th>Transport</th></tr>
+      <tr><td>DomainEvent</td><td>Internal to service</td><td>In-memory (EventDispatcher)</td></tr>
+      <tr><td>IntegrationEvent</td><td>Cross-service</td><td><img src="https://cdn.simpleicons.org/rabbitmq" width="14"> RabbitMQ</td></tr>
+      <tr><td>InternalCommand</td><td>Internal background</td><td>Triggered by events</td></tr>
+    </table>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/mediator/</code>
+      <code>src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/contracts/</code>
+      <code>src/services/booking/src/main/java/io/bookingmicroservices/booking/bookings/features/</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>Each feature is a self-contained vertical slice with its own Controller, Command, Handler, and Validator</li>
+        <li>Mediator pipeline provides centralized validation and logging without modifying handlers</li>
+        <li>Read model synchronization is event-driven: write to PostgreSQL -> publish to RabbitMQ -> consume and write to MongoDB</li>
+        <li>REPR pattern: one endpoint per controller class, keeping controllers thin</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- DEVELOPER GUIDE -->
+  <section id="page-developer-guide" class="page-section">
+    <span class="persona-banner developer">Developer</span>
+    <h2>Developer Guide</h2>
+    <p class="purpose-text">Day-to-day development guide: quick start, project structure, feature implementation walkthrough, testing strategies, and debugging tips.</p>
+
+    <h3>Prerequisites</h3>
+    <div class="vendor-icons">
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/springboot" alt="">Java 23 (JDK)</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/apachemaven" alt="">Maven 3.9+</span>
+      <span class="vendor-icon">Docker & Docker Compose</span>
+    </div>
+
+    <h3>Developer Workflow</h3>
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart LR
+  BB["Build buildingblocks\nmvn clean install"] --> BF["Build Flight\nmvn clean install"]
+  BB --> BP["Build Passenger\nmvn clean install"]
+  BB --> BBK["Build Booking\nmvn clean install"]
+  BB --> BAG["Build API Gateway\nmvn clean install"]
+  INF["Start Infrastructure\ndocker-compose up -d"] --> RUN["Run Services\nmvn spring-boot:run"]
+  BF --> RUN
+  BP --> RUN
+  BBK --> RUN
+  BAG --> RUN
+  RUN --> TEST["Test\nUnit / Integration / REST Client"]
+      </div>
+      <p class="diagram-caption">Developer workflow: build buildingblocks first, then services, start infrastructure, run, and test.</p>
+    </div>
+
+    <h3>Service Endpoints</h3>
+    <table>
+      <tr><th>Service</th><th>Swagger UI</th><th>Port</th></tr>
+      <tr><td>Flight</td><td><code>/swagger-ui/index.html</code></td><td>8085</td></tr>
+      <tr><td>Passenger</td><td><code>/swagger-ui/index.html</code></td><td>8012</td></tr>
+      <tr><td>Booking</td><td><code>/swagger-ui/index.html</code></td><td>8060</td></tr>
+      <tr><td>API Gateway</td><td>-</td><td>8081</td></tr>
+    </table>
+
+    <h3>Management UIs</h3>
+    <table>
+      <tr><th>Service</th><th>Port</th><th>Credentials</th></tr>
+      <tr><td><img src="https://cdn.simpleicons.org/rabbitmq" width="14"> RabbitMQ</td><td>15672</td><td>guest/guest</td></tr>
+      <tr><td><img src="https://cdn.simpleicons.org/keycloak" width="14"> Keycloak</td><td>8080</td><td>admin/admin</td></tr>
+      <tr><td><img src="https://cdn.simpleicons.org/jaeger" width="14"> Jaeger</td><td>16686</td><td>-</td></tr>
+      <tr><td><img src="https://cdn.simpleicons.org/grafana" width="14"> Grafana</td><td>3000</td><td>admin/admin</td></tr>
+      <tr><td><img src="https://cdn.simpleicons.org/kibana" width="14"> Kibana</td><td>5601</td><td>-</td></tr>
+    </table>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>README.md:146-178</code>
+      <code>booking.rest</code>
+      <code>deployments/docker-compose/docker-compose.infrastructure.yaml</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>Always build <code>buildingblocks</code> first - all services depend on it</li>
+        <li>Infrastructure must be running (docker-compose up) before starting services</li>
+        <li>Use <code>booking.rest</code> with VS Code REST Client for quick API testing</li>
+        <li>Each new feature = new vertical slice folder with Controller + Command + Handler + Validator</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- API GATEWAY SERVICE -->
+  <section id="page-api-gateway-service" class="page-section">
+    <span class="persona-banner developer">Developer</span>
+    <h2>API Gateway Service</h2>
+    <p class="purpose-text">Spring Cloud Gateway configuration: request routing to microservices, Keycloak JWT validation, and centralized authentication.</p>
+
+    <div class="vendor-icons">
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/springboot" alt="">Spring Cloud Gateway</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/keycloak" alt="">Keycloak OAuth2</span>
+    </div>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart TD
+  CLIENT["External Client"] --> GW["API Gateway :8081"]
+  GW -->|"JWT validation"| KC["Keycloak :8080"]
+  GW -->|"/api/flight/**"| FS["Flight Service :8085"]
+  GW -->|"/api/passenger/**"| PS["Passenger Service :8012"]
+  GW -->|"/api/booking/**"| BS["Booking Service :8060"]
+      </div>
+      <p class="diagram-caption">API Gateway request routing with Keycloak JWT validation.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>src/apigateway/src/main/resources/application.yml</code>
+      <code>src/apigateway/src/main/java/</code>
+      <code>src/apigateway/pom.xml</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>Gateway runs on port 8081 and routes by path prefix to downstream services</li>
+        <li>JWT tokens are validated against Keycloak's JWKS endpoint before forwarding</li>
+        <li>Configuration is in <code>application.yml</code> (Spring Cloud Gateway routes)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- BUILDING BLOCKS -->
+  <section id="page-building-blocks-library" class="page-section">
+    <span class="persona-banner developer">Developer</span>
+    <h2>Building Blocks Shared Library</h2>
+    <p class="purpose-text">Shared library providing mediator, event system, DDD base classes, security, data access, messaging infrastructure for all microservices.</p>
+
+    <div class="vendor-icons">
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/springboot" alt="">Spring Boot</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/postgresql" alt="">PostgreSQL (JPA)</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/mongodb" alt="">MongoDB</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/rabbitmq" alt="">RabbitMQ</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/keycloak" alt="">Keycloak</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/opentelemetry" alt="">OpenTelemetry</span>
+    </div>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart TD
+  BB["buildingblocks"] --> MED["mediator\nIMediator, ISender, IPublisher"]
+  BB --> EVT["events\nDomainEvent, IntegrationEvent, EventDispatcher"]
+  BB --> DDD["domain\nAggregateRoot, BaseEntity, ValueObject"]
+  BB --> SEC["security\nKeycloakConfiguration, RoleConverter"]
+  BB --> DAT["data\nJPA config, MongoDB config, Flyway"]
+  BB --> MSG["messaging\nRabbitMQ config, Outbox, Inbox"]
+  BB --> OBS["observability\nOpenTelemetry integration"]
+  BB --> CTR["contracts\nIntegration event records"]
+      </div>
+      <p class="diagram-caption">Building blocks package structure: shared infrastructure for all microservices.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>src/buildingblocks/pom.xml</code>
+      <code>src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>All services depend on <code>buildingblocks</code> (version 1.0.0) - build it first</li>
+        <li>Contains the custom Mediator implementation (IMediator, ISender, IPublisher interfaces)</li>
+        <li>Provides DDD base classes (AggregateRoot, BaseEntity), Outbox/Inbox patterns, and EventMapper</li>
+        <li>Security module handles Keycloak JWT validation with custom role/scope converters</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FLIGHT SERVICE -->
+  <section id="page-flight-service" class="page-section">
+    <span class="persona-banner developer">Developer</span>
+    <h2>Flight Service</h2>
+    <p class="purpose-text">Flight, aircraft, airport, and seat management microservice with Vertical Slice Architecture, gRPC server, and CQRS data persistence.</p>
+
+    <div class="vendor-icons">
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/springboot" alt="">Spring Boot</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/postgresql" alt="">PostgreSQL</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/mongodb" alt="">MongoDB</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/grpc" alt="">gRPC Server</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/rabbitmq" alt="">RabbitMQ</span>
+    </div>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+classDiagram
+  class Flight {
+    +"FlightId id"
+    +"FlightNumber flightNumber"
+    +"AircraftId aircraftId"
+    +"AirportId departureAirportId"
+    +"AirportId arriveAirportId"
+    +"FlightStatus status"
+    +"double price"
+  }
+  class Aircraft {
+    +"AircraftId id"
+    +"String name"
+    +"String model"
+  }
+  class Airport {
+    +"AirportId id"
+    +"String name"
+    +"String code"
+  }
+  class Seat {
+    +"SeatId id"
+    +"String seatNumber"
+    +"SeatType type"
+    +"SeatClass seatClass"
+    +"FlightId flightId"
+    +"boolean isReserved"
+  }
+  Flight --> Aircraft
+  Flight --> Airport
+  Flight --> Seat
+      </div>
+      <p class="diagram-caption">Flight service domain model: aggregates and their relationships.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>src/services/flight/pom.xml</code>
+      <code>src/services/flight/src/main/java/io/bookingmicroservices/flight/</code>
+      <code>src/services/flight/src/main/resources/application.yml</code>
+      <code>src/services/flight/src/main/resources/db/migration/</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>Manages 4 aggregates: Flight, Aircraft, Airport, Seat</li>
+        <li>Exposes gRPC server for Booking Service to call (GetById, GetAvailableSeats, ReserveSeat)</li>
+        <li>Publishes FlightCreated, AircraftCreated, AirportCreated, SeatCreated, SeatReserved events</li>
+        <li>Port 8085, databases: flight_write (PostgreSQL), flight_read (MongoDB)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- PASSENGER SERVICE -->
+  <section id="page-passenger-service" class="page-section">
+    <span class="persona-banner developer">Developer</span>
+    <h2>Passenger Service</h2>
+    <p class="purpose-text">Passenger registration and profile management microservice with gRPC server endpoint for Booking Service queries.</p>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+classDiagram
+  class Passenger {
+    +"PassengerId id"
+    +"String name"
+    +"String passportNumber"
+    +"PassengerType passengerType"
+    +"int age"
+    +"boolean isDeleted"
+  }
+  class PassengerType {
+    &lt;&lt;enumeration&gt;&gt;
+    MALE
+    FEMALE
+    BABY
+  }
+  Passenger --> PassengerType
+      </div>
+      <p class="diagram-caption">Passenger service domain model.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>src/services/passenger/pom.xml</code>
+      <code>src/services/passenger/src/main/java/io/bookingmicroservices/passenger/</code>
+      <code>src/services/passenger/src/main/resources/application.yml</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>Single aggregate: Passenger with PassengerType enum</li>
+        <li>Exposes gRPC server for Booking Service (GetById)</li>
+        <li>Port 8012, databases: passenger_write (PostgreSQL), passenger_read (MongoDB)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- BOOKING SERVICE -->
+  <section id="page-booking-service" class="page-section">
+    <span class="persona-banner developer">Developer</span>
+    <h2>Booking Service</h2>
+    <p class="purpose-text">Booking orchestration microservice coordinating Flight and Passenger services via gRPC, with Trip and PassengerInfo value objects.</p>
+
+    <div class="vendor-icons">
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/grpc" alt="">gRPC Client</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/rabbitmq" alt="">RabbitMQ</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/postgresql" alt="">PostgreSQL</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/mongodb" alt="">MongoDB</span>
+    </div>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+sequenceDiagram
+  participant C as "CreateBookingController"
+  participant M as "Mediator"
+  participant H as "CreateBookingCommandHandler"
+  participant FG as "FlightService (gRPC)"
+  participant PG as "PassengerService (gRPC)"
+  participant DB as "PostgreSQL booking_write"
+  participant ED as "EventDispatcher"
+  participant RMQ as "RabbitMQ"
+  participant MH as "CreateBookingMongoHandler"
+  participant MDB as "MongoDB booking_read"
+  C->>M: send(CreateBookingCommand)
+  M->>H: handle(command)
+  H->>FG: getById(flightId)
+  H->>PG: getById(passengerId)
+  H->>FG: reserveSeat(flightId, seatNumber)
+  H->>DB: save(BookingEntity)
+  H->>ED: dispatch(BookingCreatedDomainEvent)
+  ED->>RMQ: publish(BookingCreated)
+  RMQ->>MH: consume(BookingCreated)
+  MH->>MDB: save(BookingDocument)
+      </div>
+      <p class="diagram-caption">End-to-end booking creation flow: gRPC coordination, persistence, and event propagation.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>src/services/booking/src/main/java/io/bookingmicroservices/booking/</code>
+      <code>src/services/booking/src/main/resources/application.yml</code>
+      <code>src/services/booking/src/main/resources/db/migration/</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>Orchestrator service: calls Flight (3 gRPC methods) and Passenger (1 gRPC method) synchronously</li>
+        <li>Booking aggregate uses Trip (value object) and PassengerInfo (value object)</li>
+        <li>Port 8060, databases: booking_write (PostgreSQL), booking_read (MongoDB)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- EVENT-DRIVEN MESSAGING -->
+  <section id="page-event-driven-messaging" class="page-section">
+    <span class="persona-banner developer">Developer &middot; Application Architect</span>
+    <h2>Event-Driven Messaging (Outbox/Inbox)</h2>
+    <p class="purpose-text">Outbox pattern for at-least-once publishing, inbox pattern for exactly-once consumption, domain events, integration events, and internal commands.</p>
+
+    <div class="vendor-icons">
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/rabbitmq" alt="">RabbitMQ</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/postgresql" alt="">PostgreSQL (Outbox/Inbox tables)</span>
+    </div>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart TD
+  TX["Transaction Boundary"] --> AGG["Save Aggregate\nPostgreSQL"]
+  TX --> OBX["Insert Outbox Row\nPostgreSQL"]
+  OBX --> BG["Background Worker"]
+  BG --> RMQ["Publish to RabbitMQ"]
+  BG --> MARK["Mark Outbox Processed"]
+  RMQ --> CONS["Consumer Service"]
+  CONS --> INBOX["Check Inbox Table"]
+  INBOX -->|"new message"| PROC["Process Event"]
+  INBOX -->|"duplicate"| SKIP["Skip (Idempotent)"]
+      </div>
+      <p class="diagram-caption">Outbox/Inbox pattern ensuring reliable event delivery.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/events/</code>
+      <code>src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/contracts/</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>Outbox: aggregate save + outbox insert in same transaction = no lost events</li>
+        <li>Inbox: message_id deduplication = exactly-once processing guarantee</li>
+        <li>Each service has its own fanout exchange on RabbitMQ for broadcasting domain events</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- gRPC COMMUNICATION -->
+  <section id="page-grpc-communication" class="page-section">
+    <span class="persona-banner developer">Developer</span>
+    <h2>gRPC Inter-Service Communication</h2>
+    <p class="purpose-text">gRPC service definitions (.proto), client/server configuration, Protobuf message schemas, and call patterns between Booking, Flight, and Passenger services.</p>
+
+    <div class="vendor-icons">
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/grpc" alt="">gRPC + Protobuf</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/springboot" alt="">gRPC Spring</span>
+    </div>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart LR
+  BS["Booking Service\ngRPC Client"] -->|"GetById"| FS["Flight Service\ngRPC Server"]
+  BS -->|"GetAvailableSeats"| FS
+  BS -->|"ReserveSeat"| FS
+  BS -->|"GetById"| PS["Passenger Service\ngRPC Server"]
+      </div>
+      <p class="diagram-caption">gRPC call topology: Booking Service as client calling Flight and Passenger servers.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>src/services/flight/src/main/proto/</code>
+      <code>src/services/passenger/src/main/proto/</code>
+      <code>src/services/booking/src/main/java/.../grpcclient/</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>Binary protocol (Protobuf) for high-performance internal communication</li>
+        <li>Flight Service exposes: GetById, GetAvailableSeats, ReserveSeat</li>
+        <li>Passenger Service exposes: GetById</li>
+        <li>Booking Service is the only gRPC client; Flight and Passenger don't call other services</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SUPPORT ENGINEER GUIDE -->
+  <section id="page-support-engineer-guide" class="page-section">
+    <span class="persona-banner support-engineer">Support Engineer</span>
+    <h2>Support Engineer Guide</h2>
+    <p class="purpose-text">Monitoring, troubleshooting, incident response, health checks, and operational procedures for the Booking Microservices platform.</p>
+
+    <div class="vendor-icons">
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/opentelemetry" alt="">OpenTelemetry</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/jaeger" alt="">Jaeger</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/prometheus" alt="">Prometheus</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/grafana" alt="">Grafana</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/elasticsearch" alt="">Elasticsearch</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/kibana" alt="">Kibana</span>
+    </div>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart TD
+  SVC["Microservices\nFlight / Passenger / Booking"] -->|"OTLP"| OTEL["OpenTelemetry Collector :4317"]
+  OTEL -->|"traces"| JAE["Jaeger :16686"]
+  OTEL -->|"traces"| TEMPO["Grafana Tempo :3200"]
+  OTEL -->|"metrics"| PROM["Prometheus :9090"]
+  OTEL -->|"logs"| LOKI["Grafana Loki :3100"]
+  OTEL -->|"logs"| ES["Elasticsearch :9200"]
+  ES --> KIB["Kibana :5601"]
+  PROM --> GRAF["Grafana :3000"]
+  LOKI --> GRAF
+  TEMPO --> GRAF
+      </div>
+      <p class="diagram-caption">Observability pipeline: OTLP from services through OTel Collector to all backends.</p>
+    </div>
+
+    <h3>Health Check Endpoints</h3>
+    <table>
+      <tr><th>Service</th><th>URL</th><th>Expected</th></tr>
+      <tr><td>API Gateway</td><td><code>/actuator/health</code> :8081</td><td>{"status":"UP"}</td></tr>
+      <tr><td>Flight Service</td><td><code>/actuator/health</code> :8085</td><td>{"status":"UP"}</td></tr>
+      <tr><td>Passenger Service</td><td><code>/actuator/health</code> :8012</td><td>{"status":"UP"}</td></tr>
+      <tr><td>Booking Service</td><td><code>/actuator/health</code> :8060</td><td>{"status":"UP"}</td></tr>
+    </table>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>deployments/docker-compose/docker-compose.infrastructure.yaml</code>
+      <code>deployments/configs/otel-collector-config.yaml</code>
+      <code>deployments/configs/prometheus.yaml</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>All telemetry flows through OTel Collector (port 4317 gRPC / 4318 HTTP)</li>
+        <li>Traces: Jaeger (search) + Tempo (storage); Metrics: Prometheus + Grafana; Logs: Loki + Kibana/Elasticsearch</li>
+        <li>Spring Actuator /health endpoints on every service for health checks</li>
+        <li>RabbitMQ Management UI at :15672 for queue monitoring</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- OBSERVABILITY STACK -->
+  <section id="page-observability-stack" class="page-section">
+    <span class="persona-banner support-engineer">Support Engineer</span>
+    <h2>Observability Stack</h2>
+    <p class="purpose-text">Detailed OTel Collector pipeline, Jaeger tracing, Prometheus metrics, Grafana dashboards, Loki/Tempo log and trace storage, Kibana/Elasticsearch log search.</p>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart LR
+  APP["Spring Boot Apps\nOTLP SDK"] -->|"gRPC :4317"| RECV["OTel Collector\nOTLP Receiver"]
+  RECV --> PROC["Processors\nbatch, memory_limiter"]
+  PROC -->|"traces"| JAEX["Jaeger Exporter"]
+  PROC -->|"traces"| TEMEX["Tempo Exporter"]
+  PROC -->|"metrics"| PROMEX["Prometheus Remote Write"]
+  PROC -->|"logs"| LOKIEX["Loki Exporter"]
+  PROC -->|"logs"| ESEX["Elasticsearch Exporter"]
+  JAEX --> JAE["Jaeger :16686"]
+  TEMEX --> TEMPO["Tempo :3200"]
+  PROMEX --> PROM["Prometheus :9090"]
+  LOKIEX --> LOKI["Loki :3100"]
+  ESEX --> ES["Elasticsearch :9200"]
+  ES --> KIB["Kibana :5601"]
+  PROM --> GRAF["Grafana :3000"]
+  LOKI --> GRAF
+  TEMPO --> GRAF
+      </div>
+      <p class="diagram-caption">Detailed OTel Collector pipeline: receivers, processors, and exporters.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>deployments/configs/otel-collector-config.yaml</code>
+      <code>deployments/configs/prometheus.yaml</code>
+      <code>deployments/configs/loki-config.yaml</code>
+      <code>deployments/configs/tempo.yaml</code>
+      <code>deployments/configs/grafana/provisioning/</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>OTel Collector is the single ingestion point for all telemetry (traces, metrics, logs)</li>
+        <li>Grafana is the unified dashboard: connects to Prometheus (metrics), Loki (logs), and Tempo (traces)</li>
+        <li>Elasticsearch + Kibana provides an alternative log search path</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- INFRASTRUCTURE & DOCKER COMPOSE -->
+  <section id="page-infrastructure-docker-compose" class="page-section">
+    <span class="persona-banner support-engineer">Support Engineer</span>
+    <h2>Infrastructure & Docker Compose</h2>
+    <p class="purpose-text">Docker Compose infrastructure topology: all 16+ containers, ports, volumes, networks, and environment variables on the shared 'infrastructure' bridge network.</p>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart TD
+  subgraph "infrastructure network"
+    RMQ["rabbitmq :5672/:15672"]
+    PG["postgres :5432"]
+    ES_DB["eventstore :2113"]
+    MONGO["mongo :27017"]
+    REDIS["redis :6379"]
+    JAE["jaeger :16686"]
+    ZIP["zipkin :9411"]
+    OTEL["otel-collector :4317/:4318"]
+    PROM["prometheus :9090"]
+    NODE["node-exporter :9101"]
+    GRAF["grafana :3000"]
+    TEMPO["tempo :3200"]
+    LOKI["loki :3100"]
+    ESEARCH["elasticsearch :9200"]
+    KIB["kibana :5601"]
+    CAD["cadvisor :8080"]
+  end
+  GRAF --> PROM
+  GRAF --> LOKI
+  GRAF --> TEMPO
+  KIB --> ESEARCH
+      </div>
+      <p class="diagram-caption">Docker Compose container topology on 'infrastructure' bridge network.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>deployments/docker-compose/docker-compose.infrastructure.yaml</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>16 infrastructure containers on a single Docker bridge network named "infrastructure"</li>
+        <li>Start all: <code>docker-compose -f ./deployments/docker-compose/docker-compose.infrastructure.yaml up -d</code></li>
+        <li>Persistent volumes for postgres-data and elastic-data</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- APPLICATION ARCHITECT GUIDE -->
+  <section id="page-application-architect-guide" class="page-section">
+    <span class="persona-banner application-architect">Application Architect</span>
+    <h2>Application Architect Guide</h2>
+    <p class="purpose-text">Architecture Decision Records, pattern analysis (Vertical Slice, CQRS, Event-Driven, DDD), component interaction mapping, quality attributes, governance rules, and risk register.</p>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart TD
+  GW["API Gateway\nSpring Cloud Gateway"] --> VS["Vertical Slice Architecture"]
+  VS --> CQRS["CQRS Pattern"]
+  CQRS --> CMD["Command Side\nJPA + PostgreSQL"]
+  CQRS --> QRY["Query Side\nMongoDB"]
+  VS --> DDD["DDD Tactical Patterns\nAggregate, ValueObject, DomainEvent"]
+  VS --> MED["Mediator Pipeline\nValidation, Logging"]
+  CMD --> EVT["Event-Driven\nOutbox + Inbox"]
+  EVT --> RMQ["RabbitMQ\nFanout Exchanges"]
+  GW --> AUTH["OAuth2/OIDC\nKeycloak"]
+  CMD --> GRPC["gRPC\nSync Communication"]
+      </div>
+      <p class="diagram-caption">Architecture pattern stack from Gateway through services to infrastructure.</p>
+    </div>
+
+    <h3>Architecture Governance Rules</h3>
+    <table>
+      <tr><th>Rule</th><th>Enforcement</th></tr>
+      <tr><td>No shared databases</td><td>Each service owns its PostgreSQL + MongoDB</td></tr>
+      <tr><td>Events for integration</td><td>RabbitMQ fanout exchanges per service</td></tr>
+      <tr><td>One controller per endpoint</td><td>REPR pattern enforced in all slices</td></tr>
+      <tr><td>Commands separate from Queries</td><td>Strict CQRS: different handlers, different DBs</td></tr>
+      <tr><td>Domain logic in domain model</td><td>Not in handlers or services</td></tr>
+    </table>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>src/buildingblocks/src/main/java/io/bookingmicroservices/buildingblocks/</code>
+      <code>src/services/booking/src/main/java/io/bookingmicroservices/booking/</code>
+      <code>README.md:33-54</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>5 key ADRs: Vertical Slice, CQRS with separate DBs, Event-Driven with Outbox/Inbox, gRPC for sync, Mediator for request handling</li>
+        <li>Strict governance: no shared databases, events for cross-service communication, REPR pattern</li>
+        <li>Extension points: new services add Maven module + buildingblocks dependency + gateway route</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CQRS & VERTICAL SLICE -->
+  <section id="page-cqrs-vertical-slice" class="page-section">
+    <span class="persona-banner application-architect">Application Architect &middot; Developer</span>
+    <h2>CQRS & Vertical Slice Architecture</h2>
+    <p class="purpose-text">Deep dive into CQRS implementation (command/query separation, read/write model sync) and Vertical Slice Architecture (feature folder structure, slice independence).</p>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart TD
+  subgraph "Command Path (Write)"
+    CC["Controller"] --> CM["Mediator"]
+    CM --> CH["CommandHandler"]
+    CH --> JPA["JPA Repository"]
+    JPA --> PG["PostgreSQL"]
+    CH --> ED["EventDispatcher"]
+    ED --> RMQ["RabbitMQ"]
+  end
+  subgraph "Query Path (Read)"
+    QC["Controller"] --> QM["Mediator"]
+    QM --> QH["QueryHandler"]
+    QH --> MDR["MongoDB Repository"]
+    MDR --> MDB["MongoDB"]
+  end
+  RMQ -->|"sync read model"| MHND["MongoCommandHandler"]
+  MHND --> MDB
+      </div>
+      <p class="diagram-caption">CQRS dual path: write commands go to PostgreSQL, read queries go to MongoDB.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>src/services/booking/src/main/java/.../bookings/features/</code>
+      <code>src/services/flight/src/main/java/.../flights/features/</code>
+      <code>src/buildingblocks/src/main/java/.../mediator/</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>Write path: Controller -> Mediator -> CommandHandler -> JPA/PostgreSQL -> EventDispatcher -> RabbitMQ</li>
+        <li>Read path: Controller -> Mediator -> QueryHandler -> MongoDB</li>
+        <li>Eventual consistency: RabbitMQ event triggers MongoCommandHandler to sync read model</li>
+        <li>Each vertical slice is independent - new features only add code, never modify existing slices</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- DDD BOUNDED CONTEXTS -->
+  <section id="page-ddd-bounded-contexts" class="page-section">
+    <span class="persona-banner application-architect">Application Architect</span>
+    <h2>Domain-Driven Design Bounded Contexts</h2>
+    <p class="purpose-text">DDD tactical patterns: bounded contexts per service, aggregate roots, value objects, domain events, entity relationships, and anti-corruption layer (gRPC clients).</p>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart TD
+  subgraph "Flight Context"
+    FL["Flight (Aggregate Root)"]
+    AC["Aircraft (Aggregate)"]
+    AP["Airport (Aggregate)"]
+    ST["Seat (Aggregate)"]
+  end
+  subgraph "Passenger Context"
+    PA["Passenger (Aggregate Root)"]
+  end
+  subgraph "Booking Context"
+    BK["Booking (Aggregate Root)"]
+    TR["Trip (Value Object)"]
+    PI["PassengerInfo (Value Object)"]
+    BK --> TR
+    BK --> PI
+  end
+  BK -->|"gRPC (ACL)"| FL
+  BK -->|"gRPC (ACL)"| PA
+  FL -->|"IntegrationEvent"| BK
+  PA -->|"IntegrationEvent"| BK
+      </div>
+      <p class="diagram-caption">Bounded context map with gRPC anti-corruption layer and event integration.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>src/services/flight/src/main/java/.../flights/models/</code>
+      <code>src/services/passenger/src/main/java/.../passengers/models/</code>
+      <code>src/services/booking/src/main/java/.../bookings/models/</code>
+      <code>src/buildingblocks/src/main/java/.../domain/</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>3 bounded contexts: Flight (4 aggregates), Passenger (1 aggregate), Booking (1 aggregate + 2 VOs)</li>
+        <li>Booking uses gRPC as an Anti-Corruption Layer to query Flight and Passenger contexts</li>
+        <li>Integration events flow via RabbitMQ; domain events stay within service boundary</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- DATABASE ARCHITECTURE -->
+  <section id="page-database-architecture" class="page-section">
+    <span class="persona-banner application-architect">Application Architect &middot; Developer</span>
+    <h2>Database Architecture (CQRS Persistence)</h2>
+    <p class="purpose-text">Polyglot persistence: PostgreSQL (write) with Flyway migrations, MongoDB (read) with denormalized documents, per-service database isolation.</p>
+
+    <div class="vendor-icons">
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/postgresql" alt="">PostgreSQL (Write)</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/mongodb" alt="">MongoDB (Read)</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/springboot" alt="">Flyway Migrations</span>
+    </div>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart LR
+  subgraph "Flight Service"
+    FW["flight_write\nPostgreSQL"]
+    FR["flight_read\nMongoDB"]
+  end
+  subgraph "Passenger Service"
+    PW["passenger_write\nPostgreSQL"]
+    PR["passenger_read\nMongoDB"]
+  end
+  subgraph "Booking Service"
+    BW["booking_write\nPostgreSQL"]
+    BR["booking_read\nMongoDB"]
+  end
+  FW -->|"event sync"| FR
+  PW -->|"event sync"| PR
+  BW -->|"event sync"| BR
+      </div>
+      <p class="diagram-caption">Per-service database isolation with event-driven read model synchronization.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>src/services/*/src/main/java/.../data/</code>
+      <code>src/services/*/src/main/resources/db/migration/</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>6 databases total: 3 PostgreSQL (write) + 3 MongoDB (read), fully isolated per service</li>
+        <li>Flyway manages schema migrations in validate mode (no auto-DDL)</li>
+        <li>JPA entities with soft delete (isDeleted flag) and audit columns (createdAt, updatedAt)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ENTERPRISE ARCHITECT GUIDE -->
+  <section id="page-enterprise-architect-guide" class="page-section">
+    <span class="persona-banner enterprise-architect">Enterprise Architect</span>
+    <h2>Enterprise Architect Guide</h2>
+    <p class="purpose-text">Enterprise strategy, integration patterns, cloud-native readiness, security roadmap, technology radar, governance, TCO analysis, and evolution roadmap.</p>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart TD
+  subgraph "Security Perimeter"
+    CLIENT["External Clients"] --> GW["API Gateway"]
+    GW --> KC["Keycloak IdP"]
+  end
+  subgraph "Internal Trust Boundary"
+    GW --> FS["Flight Service"]
+    GW --> PS["Passenger Service"]
+    GW --> BS["Booking Service"]
+    BS -->|"gRPC"| FS
+    BS -->|"gRPC"| PS
+  end
+  subgraph "Data Platform"
+    FS --> PG["PostgreSQL"]
+    FS --> MG["MongoDB"]
+    PS --> PG
+    PS --> MG
+    BS --> PG
+    BS --> MG
+    FS --> RD["Redis"]
+  end
+  subgraph "Event Bus"
+    FS --> RMQ["RabbitMQ"]
+    PS --> RMQ
+    BS --> RMQ
+  end
+  subgraph "Observability Platform"
+    FS --> OTEL["OpenTelemetry"]
+    PS --> OTEL
+    BS --> OTEL
+    OTEL --> OBS["Jaeger + Prometheus + Grafana + Loki"]
+  end
+      </div>
+      <p class="diagram-caption">Enterprise architecture with trust boundaries and platform layers.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>README.md</code>
+      <code>deployments/docker-compose/docker-compose.infrastructure.yaml</code>
+      <code>.github/workflows/release-drafter-labeler.yml</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>Open-source stack minimizes vendor lock-in (Spring Boot, PostgreSQL, RabbitMQ, Keycloak)</li>
+        <li>Cloud-native patterns in place but deployment is Docker Compose only (no K8s/cloud manifests)</li>
+        <li>Security: OAuth2/OIDC at gateway; internal services trust network boundary (no mTLS yet)</li>
+        <li>Recommended roadmap: K8s deployment -> circuit breakers -> service mesh -> multi-region</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SECURITY ARCHITECTURE -->
+  <section id="page-security-architecture" class="page-section">
+    <span class="persona-banner enterprise-architect">Enterprise Architect &middot; Application Architect</span>
+    <h2>Security Architecture & Keycloak</h2>
+    <p class="purpose-text">Keycloak OAuth2/OIDC integration, JWT validation flow, role/scope-based authorization, and security roadmap.</p>
+
+    <div class="vendor-icons">
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/keycloak" alt="">Keycloak</span>
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/springboot" alt="">Spring Security</span>
+    </div>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+sequenceDiagram
+  participant C as "Client"
+  participant KC as "Keycloak"
+  participant GW as "API Gateway"
+  participant SVC as "Microservice"
+  C->>KC: POST /token (credentials)
+  KC-->>C: access_token (JWT)
+  C->>GW: GET /api/booking (Bearer JWT)
+  GW->>KC: GET /certs (JWKS)
+  KC-->>GW: public keys
+  GW->>GW: validate JWT signature
+  GW->>SVC: forward request + JWT
+  SVC->>SVC: extract roles (KeycloakRoleConverter)
+  SVC-->>GW: response
+  GW-->>C: response
+      </div>
+      <p class="diagram-caption">JWT authentication flow through Keycloak, API Gateway, and microservices.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>src/buildingblocks/src/main/java/.../security/</code>
+      <code>src/apigateway/src/main/resources/application.yml</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>Keycloak realm "keycloak-realm" provides OAuth2/OIDC with JWT tokens</li>
+        <li>API Gateway validates JWT via JWKS endpoint before routing</li>
+        <li>Custom KeycloakRoleConverter extracts realm_access.roles from JWT claims</li>
+        <li>Roadmap: add mTLS between services, external secrets manager, API rate limiting</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CI/CD PIPELINE -->
+  <section id="page-cicd-pipeline" class="page-section">
+    <span class="persona-banner enterprise-architect">Enterprise Architect &middot; Developer</span>
+    <h2>CI/CD Pipeline (GitHub Actions)</h2>
+    <p class="purpose-text">GitHub Actions CI pipeline: release-drafter labeler workflow and automated release drafting.</p>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart LR
+  PR["Pull Request"] --> LABEL["release-drafter-labeler\nAuto-label PRs"]
+  MERGE["Merge to main"] --> DRAFT["release-drafter\nDraft Release Notes"]
+  DRAFT --> REL["GitHub Release"]
+      </div>
+      <p class="diagram-caption">GitHub Actions CI pipeline stages.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>.github/workflows/release-drafter-labeler.yml</code>
+      <code>.github/release-drafter.yml</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>Minimal CI: only release-drafter for automated changelog generation</li>
+        <li>No build/test CI pipeline currently configured</li>
+        <li>Recommended: add Maven build + test workflow, Docker image building, deployment automation</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- API DOCUMENTATION -->
+  <section id="page-api-documentation" class="page-section">
+    <span class="persona-banner enterprise-architect">Enterprise Architect &middot; Developer</span>
+    <h2>API Documentation (Springdoc OpenAPI)</h2>
+    <p class="purpose-text">API documentation strategy: Springdoc OpenAPI integration, Swagger UI endpoints, REST Client test file, and API governance standards.</p>
+
+    <div class="vendor-icons">
+      <span class="vendor-icon"><img src="https://cdn.simpleicons.org/springboot" alt="">Springdoc OpenAPI</span>
+    </div>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart TD
+  SRC["Spring Boot Controllers\n@Operation annotations"] --> SDOC["Springdoc OpenAPI\nauto-generates spec"]
+  SDOC --> SWAG["Swagger UI\n/swagger-ui/index.html"]
+  SDOC --> SPEC["OpenAPI 3.x JSON\n/v3/api-docs"]
+  REST["booking.rest\nREST Client test file"] --> API["Service Endpoints"]
+      </div>
+      <p class="diagram-caption">API documentation ecosystem: code annotations to interactive docs.</p>
+    </div>
+
+    <div class="source-files">
+      <h5>Source Files</h5>
+      <code>src/buildingblocks/pom.xml (springdoc-openapi-starter-webmvc-ui 2.8.1)</code>
+      <code>booking.rest</code>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>Springdoc auto-generates OpenAPI 3.x specs from @Operation annotations</li>
+        <li>Each service exposes Swagger UI at /swagger-ui/index.html</li>
+        <li>API versioning: URL path (/api/v1/...) as per governance standards</li>
+        <li>Error format: RFC 7807 Problem Details via Spring MVC ProblemDetails</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ABSENT: CLOUD PROVIDER MIGRATION -->
+  <section id="page-cloud-provider-migration" class="page-section">
+    <span class="persona-banner enterprise-architect">Enterprise Architect</span>
+    <h2>Cloud Provider Migration (AWS/Azure/GCP)</h2>
+    <div class="absent-badge">Not evident in the repository - No cloud provider configurations, Terraform, Bicep, CloudFormation, or cloud-specific deployment manifests exist.</div>
+    <p class="purpose-text">Theoretical cloud provider mapping from current Docker Compose stack to managed cloud services. This page documents the recommended migration path only.</p>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart TD
+  DC["Current: Docker Compose"] --> AWS["AWS"]
+  DC --> AZ["Azure"]
+  DC --> GCP["GCP"]
+  AWS --> EKS["EKS"]
+  AWS --> RDS["RDS PostgreSQL"]
+  AWS --> DOCDB["DocumentDB"]
+  AWS --> AMQ["Amazon MQ"]
+  AZ --> AKS["AKS"]
+  AZ --> AZPG["Azure Database for PostgreSQL"]
+  AZ --> COSMOS["Cosmos DB"]
+  AZ --> AZSB["Azure Service Bus"]
+  GCP --> GKE["GKE"]
+  GCP --> CSQL["Cloud SQL"]
+  GCP --> ATLAS["MongoDB Atlas"]
+  GCP --> PUBSUB["Pub/Sub"]
+      </div>
+      <p class="diagram-caption">Theoretical cloud provider mapping (not implemented in this repository).</p>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>Current deployment is Docker Compose only - no cloud provider configurations exist</li>
+        <li>The open-source stack (PostgreSQL, RabbitMQ, MongoDB) maps to managed services on all major clouds</li>
+        <li>Migration would require: container orchestration (EKS/AKS/GKE), managed databases, and secrets management</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ABSENT: KUBERNETES/HELM -->
+  <section id="page-kubernetes-helm-deployment" class="page-section">
+    <span class="persona-banner enterprise-architect">Enterprise Architect</span>
+    <h2>Kubernetes / Helm Deployment</h2>
+    <div class="absent-badge">Not evident in the repository - No Kubernetes manifests, Helm charts, Kustomize overlays, or Dockerfiles exist.</div>
+    <p class="purpose-text">Recommended Kubernetes deployment architecture. No K8s manifests or Helm charts are present in this repository.</p>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart TD
+  ING["Ingress Controller"] --> GW["API Gateway Pod"]
+  GW --> FS["Flight Service Deployment"]
+  GW --> PS["Passenger Service Deployment"]
+  GW --> BS["Booking Service Deployment"]
+  FS --> PG["PostgreSQL StatefulSet"]
+  FS --> MG["MongoDB StatefulSet"]
+  PS --> PG
+  PS --> MG
+  BS --> PG
+  BS --> MG
+  FS --> RMQ["RabbitMQ StatefulSet"]
+  PS --> RMQ
+  BS --> RMQ
+      </div>
+      <p class="diagram-caption">Recommended Kubernetes target architecture (not implemented).</p>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>No Kubernetes, Helm, or Kustomize files exist in the repository</li>
+        <li>No Dockerfiles are present - services run as plain Spring Boot JARs</li>
+        <li>Migration path: add Dockerfiles -> Helm charts -> HPA -> NetworkPolicies -> GitOps</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ABSENT: TERRAFORM/BICEP -->
+  <section id="page-terraform-bicep-iac" class="page-section">
+    <span class="persona-banner enterprise-architect">Enterprise Architect</span>
+    <h2>Terraform / Bicep IaC</h2>
+    <div class="absent-badge">Not evident in the repository - No Terraform (.tf), Bicep (.bicep), Pulumi, or any Infrastructure as Code files exist.</div>
+    <p class="purpose-text">Recommended Infrastructure as Code strategy for future adoption. All infrastructure is currently defined in Docker Compose.</p>
+
+    <div class="mermaid-container">
+      <div class="mermaid">
+flowchart LR
+  DEV["Developer"] --> PR["PR with .tf changes"]
+  PR --> PLAN["terraform plan"]
+  PLAN --> REVIEW["Review"]
+  REVIEW --> APPLY["terraform apply"]
+  APPLY --> INFRA["Cloud Infrastructure"]
+      </div>
+      <p class="diagram-caption">Recommended IaC pipeline for future adoption (not implemented).</p>
+    </div>
+
+    <div class="takeaways">
+      <h4>For this persona: key takeaways</h4>
+      <ul>
+        <li>No IaC files exist - all infrastructure defined in docker-compose.infrastructure.yaml</li>
+        <li>Recommended approach: Terraform for cloud infra, with plan/apply in CI pipeline</li>
+        <li>Secrets: transition from env vars in compose to Vault/cloud secrets manager</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Initialize Mermaid
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      primaryColor: '#21262d',
+      primaryTextColor: '#e6edf3',
+      primaryBorderColor: '#30363d',
+      lineColor: '#58a6ff',
+      secondaryColor: '#161b22',
+      tertiaryColor: '#0d1117',
+      edgeLabelBackground: '#161b22',
+      clusterBkg: '#161b2280',
+      clusterBorder: '#30363d'
+    },
+    flowchart: { curve: 'basis' },
+    sequence: { actorMargin: 30 }
+  });
+
+  // Page Navigation
+  function showPage(pageId) {
+    // Hide all pages
+    document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+    // Show target page
+    const target = document.getElementById('page-' + pageId);
+    if (target) target.classList.add('active');
+
+    // Update nav active state
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
